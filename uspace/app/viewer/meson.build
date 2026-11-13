@@ -1,4 +1,5 @@
 #
+# Copyright (c) 2026 Jiri Svoboda
 # Copyright (c) 2013 Martin Decky
 # All rights reserved.
 #
@@ -33,3 +34,5 @@ if install_nonessential_data
 	# TODO: install this file somewhere sane
 	installed_data += { 'name': 'logo.tga', 'dir': '/' }
 endif
+
+installed_data += { 'name': 'viewer.ent', 'dir': '/cfg/menu/accessories' }

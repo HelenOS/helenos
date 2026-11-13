@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~A~bout HelenOS" cmd="/app/aboutos -d %d" terminal="n">
+</entry>
+</sif>

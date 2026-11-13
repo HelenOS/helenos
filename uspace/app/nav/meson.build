@@ -87,3 +87,5 @@ test_src = files(
 	'test/nav.c',
 	'test/panel.c',
 )
+
+installed_data += { 'name': 'navigator.ent', 'dir': '/cfg/menu/aaa-run' }

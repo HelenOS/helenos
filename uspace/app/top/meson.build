@@ -32,3 +32,4 @@ src = files(
 	'top.c',
 	'screen.c',
 )
+installed_data += { 'name': 'top.ent', 'dir': '/cfg/menu/system-utils' }

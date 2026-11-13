@@ -32,3 +32,5 @@ src = files(
 	'sysinst.c',
 	'volume.c',
 )
+
+installed_data += { 'name': 'sysinst.ent', 'dir': '/cfg/menu/system-utils' }

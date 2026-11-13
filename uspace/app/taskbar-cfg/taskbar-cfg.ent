@@ -1,0 +1,4 @@
+<sif>
+<entry caption="Taskba~r~ Configuration" cmd="/app/taskbar-cfg -d %d" terminal="n">
+</entry>
+</sif>

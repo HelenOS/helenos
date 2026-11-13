@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~I~mage Viewer" cmd="/app/viewer -d %d" terminal="n">
+</entry>
+</sif>

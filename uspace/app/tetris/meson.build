@@ -1,4 +1,5 @@
 #
+# Copyright (c) 2026 Jiri Svoboda
 # Copyright (c) 2005 Martin Decky
 # Copyright (c) 2007 Jakub Jermar
 # All rights reserved.
@@ -34,3 +35,5 @@ src = files(
 	'tetris.c',
 	'screen.c',
 )
+
+installed_data += { 'name': 'tetris.ent', 'dir': '/cfg/menu/demos' }

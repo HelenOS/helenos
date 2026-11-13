@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~U~I Demo" cmd="/app/uidemo -d %d" terminal="n">
+</entry>
+</sif>

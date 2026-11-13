@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~C~alculator" cmd="/app/calculator -d %d" terminal="n">
+</entry>
+</sif>

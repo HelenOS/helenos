@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~B~arber Pole" cmd="/app/barber -d %d" terminal="n">
+</entry>
+</sif>

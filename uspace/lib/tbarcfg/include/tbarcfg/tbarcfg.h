@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -58,7 +58,8 @@ extern bool smenu_entry_get_separator(smenu_entry_t *);
 extern errno_t smenu_entry_set_caption(smenu_entry_t *, const char *);
 extern errno_t smenu_entry_set_cmd(smenu_entry_t *, const char *);
 extern void smenu_entry_set_terminal(smenu_entry_t *, bool);
-extern errno_t smenu_entry_create(tbarcfg_t *, const char *, const char *,
+extern errno_t smenu_entry_create(tbarcfg_t *, const char *,
+    const char *, const char *, const char *,
     bool, smenu_entry_t **);
 extern errno_t smenu_entry_sep_create(tbarcfg_t *, smenu_entry_t **);
 extern void smenu_entry_destroy(smenu_entry_t *);

@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~G~FX Demo" cmd="/app/gfxdemo -d %d" terminal="n">
+</entry>
+</sif>

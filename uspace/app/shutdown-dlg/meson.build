@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2024 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -30,3 +30,5 @@ deps = [ 'system', 'ui' ]
 src = files(
 	'shutdown-dlg.c',
 )
+
+installed_data += { 'name': 'shutdown-dlg.ent', 'dir': '/cfg/menu/zzz-os' }

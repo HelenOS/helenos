@@ -1,4 +1,5 @@
 #
+# Copyright (c) 2026 Jiri Svoboda
 # Copyright (c) 2014 Martin Decky
 # All rights reserved.
 #
@@ -156,3 +157,5 @@ _imgs_tiny_desc_c = custom_target('barber_images_tiny_desc.c',
 
 src = [ files('barber.c'), _imgs_s, _imgs_h, _imgs_desc_c,
     _imgs_tiny_s, _imgs_tiny_h, _imgs_tiny_desc_c ]
+
+installed_data += { 'name': 'barber.ent', 'dir': '/cfg/menu/demos' }

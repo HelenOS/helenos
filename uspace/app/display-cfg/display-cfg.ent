@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~D~isplay Configuration" cmd="/app/display-cfg -d %d" terminal="n">
+</entry>
+</sif>

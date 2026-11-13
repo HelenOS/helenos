@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2023 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -41,3 +41,5 @@ src = files(
 #	'test/main.c',
 #	'test/startmenu.c'
 #)
+
+installed_data += { 'name': 'taskbar-cfg.ent', 'dir': '/cfg/menu/config' }

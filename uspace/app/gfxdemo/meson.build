@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2019 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -30,3 +30,5 @@ deps = [ 'gfx', 'gfxfont', 'ui', 'congfx', 'ipcgfx', 'display' ]
 src = files(
 	'gfxdemo.c',
 )
+
+installed_data += { 'name': 'gfxdemo.ent', 'dir': '/cfg/menu/demos' }

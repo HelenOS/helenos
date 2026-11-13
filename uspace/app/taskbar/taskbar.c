@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -47,7 +47,7 @@
 #include "tbsmenu.h"
 #include "wndlist.h"
 
-#define TASKBAR_CONFIG_FILE "/w/cfg/taskbar.sif"
+#define TASKBAR_MENU_DIR "/w/cfg/menu"
 
 static void taskbar_wnd_close(ui_window_t *, void *);
 static void taskbar_wnd_kbd(ui_window_t *, void *, kbd_event_t *);
@@ -219,10 +219,10 @@ errno_t taskbar_create(const char *display_spec, const char *wndmgt_svc,
 		goto error;
 	}
 
-	rc = tbsmenu_load(taskbar->tbsmenu, TASKBAR_CONFIG_FILE);
+	rc = tbsmenu_load(taskbar->tbsmenu, TASKBAR_MENU_DIR);
 	if (rc != EOK) {
 		printf("Error loading start menu from '%s'.\n",
-		    TASKBAR_CONFIG_FILE);
+		    TASKBAR_MENU_DIR);
 	}
 
 	rc = tbarcfg_listener_create(TBARCFG_NOTIFY_DEFAULT,

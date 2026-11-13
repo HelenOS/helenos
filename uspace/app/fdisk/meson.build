@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2015 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -28,3 +28,4 @@
 
 deps = [ 'clui', 'device', 'fdisk' ]
 src = files('fdisk.c')
+installed_data += { 'name': 'fdisk.ent', 'dir': '/cfg/menu/system-utils' }

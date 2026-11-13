@@ -46,5 +46,3 @@ test_src = files(
 	'test/tbsmenu.c',
 	'test/wndlist.c',
 )
-
-installed_data += { 'name': 'taskbar.sif', 'dir': '/cfg' }

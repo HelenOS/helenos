@@ -1,0 +1,4 @@
+<sif>
+<entry caption="Insta~l~l HelenOS to Disk" cmd="/app/sysinst -d %d" terminal="n">
+</entry>
+</sif>

@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2021 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # Copyright (c) 2005 Martin Decky
 # Copyright (c) 2007 Jakub Jermar
 # All rights reserved.
@@ -34,3 +34,5 @@ src = files(
 	'search.c',
 	'sheet.c',
 )
+
+installed_data += { 'name': 'editor.ent', 'dir': '/cfg/menu/accessories' }

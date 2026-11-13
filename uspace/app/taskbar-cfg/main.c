@@ -37,6 +37,8 @@
 #include <ui/ui.h>
 #include "taskbar-cfg.h"
 
+#define TASKBAR_MENU_DIR "/w/cfg/menu"
+
 static void print_syntax(void)
 {
 	printf("Syntax: taskbarcfg [-d <display-spec>]\n");
@@ -76,7 +78,7 @@ int main(int argc, char *argv[])
 	if (rc != EOK)
 		return 1;
 
-	rc = taskbar_cfg_open(tbcfg, "/w/cfg/taskbar.sif");
+	rc = taskbar_cfg_open(tbcfg, TASKBAR_MENU_DIR);
 	if (rc != EOK)
 		return 1;
 

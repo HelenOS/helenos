@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2024 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # Copyright (c) 2012 Petr Koupy
 # All rights reserved.
 #
@@ -57,3 +57,5 @@ _imgs_desc_c = custom_target('aboutos_images_desc.c',
 
 c_args += [ '-DHELENOS_RELEASE=' + HELENOS_RELEASE, '-DHELENOS_COPYRIGHT=' + HELENOS_COPYRIGHT, '-DHELENOS_CODENAME=' + HELENOS_CODENAME ]
 src = [ files('aboutos.c'), _imgs_s, _imgs_h, _imgs_desc_c ]
+
+installed_data += { 'name': 'aboutos.ent', 'dir': '/cfg/menu/zzz-os' }

@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2019 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -31,3 +31,5 @@ src = files(
 	'main.c',
 	'terminal.c',
 )
+
+installed_data += { 'name': 'terminal.ent', 'dir': '/cfg/menu/aaa-run' }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -58,6 +58,10 @@ struct smenu_entry {
 	link_t lentries;
 	/** Is this a separator entry */
 	bool separator;
+	/** Section name */
+	char *secname;
+	/** File name */
+	char *fname;
 	/** Entry caption (with accelerator markup) */
 	char *caption;
 	/** Command to run */

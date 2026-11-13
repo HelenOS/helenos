@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2023 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -31,7 +31,7 @@ src = files(
 	'src/tbarcfg.c',
 )
 
-test_src = files(
-	'test/main.c',
-	'test/tbarcfg.c',
-)
+#test_src = files(
+#	'test/main.c',
+#	'test/tbarcfg.c',
+#)

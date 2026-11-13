@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2023 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -40,3 +40,5 @@ test_src = files(
 	'test/main.c',
 	'test/seats.c'
 )
+
+installed_data += { 'name': 'display-cfg.ent', 'dir': '/cfg/menu/config' }

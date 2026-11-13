@@ -1,0 +1,4 @@
+<sif>
+<entry caption="~S~hut Down..." cmd="/app/shutdown-dlg -d %d" terminal="n">
+</entry>
+</sif>

@@ -393,7 +393,7 @@ static void smeedit_ok_clicked(ui_pbutton_t *bok, void *arg)
 	if (smee->smentry == NULL) {
 		/* Create new entry */
 		rc = smenu_entry_create(smee->startmenu->tbarcfg->tbarcfg,
-		    caption, cmd, terminal, &entry);
+		    "test", "test", caption, cmd, terminal, &entry);
 		if (rc != EOK)
 			return;
 
