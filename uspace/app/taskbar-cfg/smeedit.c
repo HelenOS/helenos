@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -402,7 +402,6 @@ static void smeedit_ok_clicked(ui_pbutton_t *bok, void *arg)
 			return;
 
 		startmenu_repaint(smee->startmenu);
-		(void)tbarcfg_sync(smee->startmenu->tbarcfg->tbarcfg);
 		(void)tbarcfg_notify(TBARCFG_NOTIFY_DEFAULT);
 	} else {
 		/* Edit existing entry */

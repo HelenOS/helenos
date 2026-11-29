@@ -61,10 +61,7 @@ extern void smenu_entry_set_terminal(smenu_entry_t *, bool);
 extern errno_t smenu_entry_create(tbarcfg_t *, const char *,
     const char *, const char *, const char *,
     bool, smenu_entry_t **);
-extern errno_t smenu_entry_sep_create(tbarcfg_t *, smenu_entry_t **);
-extern void smenu_entry_destroy(smenu_entry_t *);
-extern void smenu_entry_move_up(smenu_entry_t *);
-extern void smenu_entry_move_down(smenu_entry_t *);
+extern errno_t smenu_entry_remove(smenu_entry_t *);
 extern errno_t tbarcfg_listener_create(const char *, void (*)(void *),
     void *, tbarcfg_listener_t **);
 extern void tbarcfg_listener_destroy(tbarcfg_listener_t *);

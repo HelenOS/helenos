@@ -49,8 +49,10 @@
 #include "../private/tbarcfg.h"
 
 static void tbarcfg_notify_conn(ipc_call_t *, void *);
-static errno_t smenu_entry_save(smenu_entry_t *, sif_node_t *);
+static errno_t smenu_entry_save(smenu_entry_t *);
 static int tbarcfg_smenu_sort(tbarcfg_t *);
+static errno_t smenu_entry_sep_create(tbarcfg_t *, smenu_entry_t **);
+static void smenu_entry_destroy(smenu_entry_t *);
 
 /** Create taskbar configuration.
  *
@@ -173,10 +175,12 @@ error:
 /** Load start menu entries from directory.
  *
  * @param tbcrf Taskbar configuration where to add the loaded entry
+ * @param secname Section name
  * @param dpath Pathname of the directory
  * @return EOK on success or an error code
  */
-static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *dpath)
+static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *secname,
+    const char *dpath)
 {
 	DIR *dir = NULL;
 	struct dirent *de;
@@ -204,13 +208,13 @@ static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *dpath)
 			goto error;
 
 		if (stat.is_directory) {
-			rc = tbarcfg_load_dir(tbcfg, fpath);
+			rc = tbarcfg_load_dir(tbcfg, de->d_name, fpath);
 			if (rc != EOK)
 				goto error;
 
 		} else if (str_cmp(p, ".ent") == 0) {
 			printf("load entry '%s'\n", fpath);
-			rc = tbarcfg_load_entry(tbcfg, dpath, de->d_name,
+			rc = tbarcfg_load_entry(tbcfg, secname, de->d_name,
 			    fpath);
 			if (rc != EOK) {
 				printf("tbarcfg_load_entry returned error\n");
@@ -258,7 +262,7 @@ errno_t tbarcfg_open(const char *repopath, tbarcfg_t **rtbcfg)
 		goto error;
 	}
 
-	rc = tbarcfg_load_dir(tbcfg, repopath);
+	rc = tbarcfg_load_dir(tbcfg, "", repopath);
 	if (rc != EOK)
 		goto error;
 
@@ -266,16 +270,12 @@ errno_t tbarcfg_open(const char *repopath, tbarcfg_t **rtbcfg)
 	if (rc != EOK)
 		goto error;
 
-	printf("tbarcf_load_dir OK\n");
+	printf("tbarcfg_load_dir OK\n");
 	*rtbcfg = tbcfg;
 	return EOK;
 error:
-	printf("error:\n");
-	printf("fpath=%p\n", fpath);
 	if (fpath != NULL)
 		free(fpath);
-	printf("tbcfg=%p\n", tbcfg);
-	if (tbcfg != NULL) printf("tbcfg->cfgpath=%p\n", tbcfg->cfgpath);
 	if (tbcfg != NULL && tbcfg->cfgpath != NULL)
 		free(tbcfg->cfgpath);
 	if (tbcfg != NULL)
@@ -309,44 +309,20 @@ void tbarcfg_close(tbarcfg_t *tbcfg)
  */
 errno_t tbarcfg_sync(tbarcfg_t *tbcfg)
 {
-	sif_doc_t *doc = NULL;
-	sif_node_t *nentries;
-	sif_node_t *rnode;
 	smenu_entry_t *entry;
 	errno_t rc;
 
-	rc = sif_new(&doc);
-	if (rc != EOK)
-		goto error;
-
-	rnode = sif_get_root(doc);
-
-	rc = sif_node_append_child(rnode, "entries", &nentries);
-	if (rc != EOK)
-		goto error;
-
 	entry = tbarcfg_smenu_first(tbcfg);
 	while (entry != NULL) {
-		rc = smenu_entry_save(entry, nentries);
+		rc = smenu_entry_save(entry);
 		if (rc != EOK)
 			goto error;
 
 		entry = tbarcfg_smenu_next(entry);
 	}
 
-	rc = sif_save(doc, tbcfg->cfgpath);
-	if (rc != EOK)
-		goto error;
-
-	sif_delete(doc);
 	return EOK;
 error:
-	if (doc != NULL)
-		sif_delete(doc);
-	if (tbcfg != NULL && tbcfg->cfgpath != NULL)
-		free(tbcfg->cfgpath);
-	if (tbcfg != NULL)
-		free(tbcfg);
 	return rc;
 }
 
@@ -593,44 +569,74 @@ void smenu_entry_set_terminal(smenu_entry_t *entry, bool terminal)
 	entry->terminal = terminal;
 }
 
-/** Save start menu entry using transaction.
+static errno_t smenu_entry_get_path(smenu_entry_t *entry, char **rpath)
+{
+	int rv;
+
+	rv = asprintf(rpath, "%s/%s/%s", entry->smenu->cfgpath,
+	    entry->secname, entry->fname);
+	if (rv < 0)
+		return ENOMEM;
+
+	return EOK;
+}
+
+/** Save start menu entry to file.
  *
  * @param entry Start menu entry
- * @param nentries Entries node
  */
-static errno_t smenu_entry_save(smenu_entry_t *entry, sif_node_t *nentries)
+static errno_t smenu_entry_save(smenu_entry_t *entry)
 {
-	sif_node_t *nentry = NULL;
+	sif_doc_t *doc = NULL;
+	sif_node_t *rnode;
+	sif_node_t *nentry;
+	char *fpath = NULL;
 	errno_t rc;
 
-	rc = sif_node_append_child(nentries, "entry", &nentry);
+	/* No need to save separator entries. */
+	if (entry->separator)
+		return EOK;
+
+	rc = sif_new(&doc);
 	if (rc != EOK)
 		goto error;
 
-	if (entry->separator) {
-		rc = sif_node_set_attr(nentry, "separator", "y");
-		if (rc != EOK)
-			goto error;
-	} else {
-		rc = sif_node_set_attr(nentry, "cmd", entry->cmd);
-		if (rc != EOK)
-			goto error;
+	rnode = sif_get_root(doc);
 
-		rc = sif_node_set_attr(nentry, "caption",
-		    entry->caption);
-		if (rc != EOK)
-			goto error;
+	rc = sif_node_append_child(rnode, "entry", &nentry);
+	if (rc != EOK)
+		goto error;
 
-		rc = sif_node_set_attr(nentry, "terminal",
-		    entry->terminal ? "y" : "n");
-		if (rc != EOK)
-			goto error;
-	}
+	rc = sif_node_set_attr(nentry, "cmd", entry->cmd);
+	if (rc != EOK)
+		goto error;
 
+	rc = sif_node_set_attr(nentry, "caption",
+	    entry->caption);
+	if (rc != EOK)
+		goto error;
+
+	rc = sif_node_set_attr(nentry, "terminal",
+	    entry->terminal ? "y" : "n");
+	if (rc != EOK)
+		goto error;
+
+	rc = smenu_entry_get_path(entry, &fpath);
+	if (rc != EOK)
+		goto error;
+
+	rc = sif_save(doc, fpath);
+	if (rc != EOK)
+		goto error;
+
+	sif_delete(doc);
+	free(fpath);
 	return EOK;
 error:
-	if (nentry != NULL)
-		sif_node_destroy(nentry);
+	if (fpath != NULL)
+		free(fpath);
+	if (doc != NULL)
+		sif_delete(doc);
 	return rc;
 }
 
@@ -712,7 +718,7 @@ error:
  * @param smenu Start menu
  * @param rentry Place to store pointer to new entry or @c NULL
  */
-errno_t smenu_entry_sep_create(tbarcfg_t *smenu, smenu_entry_t **rentry)
+static errno_t smenu_entry_sep_create(tbarcfg_t *smenu, smenu_entry_t **rentry)
 {
 	smenu_entry_t *entry;
 	errno_t rc;
@@ -742,7 +748,7 @@ error:
  *
  * @param entry Start menu entry
  */
-void smenu_entry_destroy(smenu_entry_t *entry)
+static void smenu_entry_destroy(smenu_entry_t *entry)
 {
 	list_remove(&entry->lentries);
 	if (entry->secname != NULL)
@@ -756,40 +762,25 @@ void smenu_entry_destroy(smenu_entry_t *entry)
 	free(entry);
 }
 
-/** Move start menu entry up.
- *
- * @param entry Start menu entry
- */
-void smenu_entry_move_up(smenu_entry_t *entry)
+errno_t smenu_entry_remove(smenu_entry_t *entry)
 {
-	smenu_entry_t *prev;
+	char *fpath;
+	int rc;
+	int rv;
 
-	prev = tbarcfg_smenu_prev(entry);
-	if (prev == NULL) {
-		/* Entry is already at first position, nothing to do. */
-		return;
+	rc = smenu_entry_get_path(entry, &fpath);
+	if (rc != EOK)
+		return rc;
+
+	rv = remove(fpath);
+	if (rv != 0) {
+		free(fpath);
+		return EIO;
 	}
 
-	list_remove(&entry->lentries);
-	list_insert_before(&entry->lentries, &prev->lentries);
-}
-
-/** Move start menu entry down.
- *
- * @param entry Start menu entry
- */
-void smenu_entry_move_down(smenu_entry_t *entry)
-{
-	smenu_entry_t *next;
-
-	next = tbarcfg_smenu_next(entry);
-	if (next == NULL) {
-		/* Entry is already at last position, nothing to do. */
-		return;
-	}
-
-	list_remove(&entry->lentries);
-	list_insert_after(&entry->lentries, &next->lentries);
+	free(fpath);
+	smenu_entry_destroy(entry);
+	return EOK;
 }
 
 /** Create taskbar configuration listener.

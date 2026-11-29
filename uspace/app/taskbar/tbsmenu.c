@@ -142,15 +142,21 @@ errno_t tbsmenu_load(tbsmenu_t *tbsmenu, const char *repopath)
 	bool separator;
 	const char *caption;
 	const char *cmd;
+	char *tmp;
 	bool terminal;
 	errno_t rc;
+
+	printf("tbsmenu_load: tbsmenu=%p repopath=%s\n",
+	    (void *)tbsmenu, repopath);
+
+	tmp = str_dup(repopath);
+	if (tmp == NULL)
+		return ENOMEM;
 
 	if (tbsmenu->repopath != NULL)
 		free(tbsmenu->repopath);
 
-	tbsmenu->repopath = str_dup(repopath);
-	if (tbsmenu->repopath == NULL)
-		return ENOMEM;
+	tbsmenu->repopath = tmp;
 
 	/* Remove existing entries */
 	tentry = tbsmenu_first(tbsmenu);
@@ -159,7 +165,7 @@ errno_t tbsmenu_load(tbsmenu_t *tbsmenu, const char *repopath)
 		tentry = tbsmenu_first(tbsmenu);
 	}
 
-	rc = tbarcfg_open(repopath, &tbcfg);
+	rc = tbarcfg_open(tbsmenu->repopath, &tbcfg);
 	if (rc != EOK)
 		goto error;
 
@@ -200,6 +206,8 @@ error:
  */
 void tbsmenu_reload(tbsmenu_t *tbsmenu)
 {
+	printf("tbsmenu_reload: tbsmenu=%p repopath=%s\n",
+	    (void *)tbsmenu, tbsmenu->repopath);
 	if (!tbsmenu_is_open(tbsmenu))
 		(void) tbsmenu_load(tbsmenu, tbsmenu->repopath);
 	else
