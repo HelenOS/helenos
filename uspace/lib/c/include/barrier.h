@@ -57,7 +57,8 @@ static inline void write_barrier(void)
 	atomic_thread_fence(memory_order_release);
 }
 
-/** Forces the compiler to access (ie load/store) the variable only once. */
-#define ACCESS_ONCE(var) (*((volatile typeof(var)*)&(var)))
+/** Forces the compiler to load/store the variable only once. */
+#define READ_ONCE(var)       (*((const volatile typeof(var) *) &(var)))
+#define WRITE_ONCE(var, val) (*(volatile typeof(var) *) &(var) = (val))
 
 #endif /* _LIBC_COMPILER_BARRIER_H_ */
