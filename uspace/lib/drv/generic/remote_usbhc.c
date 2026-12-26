@@ -39,6 +39,7 @@
 #include <errno.h>
 #include <devman.h>
 #include <as.h>
+#include <barrier.h>
 
 #include "usbhc_iface.h"
 #include "ddf/driver.h"
@@ -429,15 +430,17 @@ static errno_t receive_memory_buffer(async_transaction_t *trans)
 	 * the area might be read-only or write-only, and we may be unsure
 	 * later.
 	 */
+
+	char *buf = trans->request.buffer.virt + trans->request.offset;
+
 	if (flags & AS_AREA_READ) {
-		char foo = 0;
-		volatile const char *buf = trans->request.buffer.virt + trans->request.offset;
-		for (size_t i = 0; i < size; i += PAGE_SIZE)
-			foo += buf[i];
+		for (size_t i = 0; i < size; i += PAGE_SIZE) {
+			char sink = READ_ONCE(buf[i]);
+			(void) sink;
+		}
 	} else {
-		volatile char *buf = trans->request.buffer.virt + trans->request.offset;
 		for (size_t i = 0; i < size; i += PAGE_SIZE)
-			buf[i] = 0xff;
+			WRITE_ONCE(buf[i], 0xff);
 	}
 
 	return EOK;
