@@ -344,10 +344,16 @@ mfs_mounted(service_id_t service_id, const char *opts, fs_index_t *index,
 		goto out_error;
 	}
 
-	mfsdebug("mount successful\n");
-
 	fs_node_t *fn;
-	mfs_node_get(&fn, service_id, MFS_ROOT_INO);
+	rc = mfs_node_get(&fn, service_id, MFS_ROOT_INO);
+	if (rc != EOK) {
+		fs_instance_destroy(service_id);
+		block_cache_fini(service_id);
+		mfsdebug("fs root node failed\n");
+		goto out_error;
+	}
+
+	mfsdebug("mount successful\n");
 
 	struct mfs_node *mroot = fn->data;
 
