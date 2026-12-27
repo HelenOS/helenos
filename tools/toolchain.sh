@@ -30,12 +30,12 @@
 
 BINUTILS_GDB_GIT="https://github.com/HelenOS/binutils-gdb.git"
 
-BINUTILS_BRANCH="binutils-2_45-helenos"
-BINUTILS_VERSION="2.45"
+BINUTILS_BRANCH="binutils-2_47-helenos"
+BINUTILS_VERSION="2.47"
 
 GCC_GIT="https://github.com/HelenOS/gcc.git"
-GCC_BRANCH="15_2_0-helenos"
-GCC_VERSION="15.2"
+GCC_BRANCH="16_2_0-helenos"
+GCC_VERSION="16.2"
 
 BASEDIR="$PWD"
 SRCDIR="$(readlink -f $(dirname "$0"))"
@@ -67,7 +67,8 @@ show_usage() {
 	echo "HelenOS cross-compiler toolchain build script"
 	echo
 	echo "Syntax:"
-	echo " $0 [--system-wide] --test-version [<platform>]"
+	echo " $0 [--system-wide] <platform>"
+	echo " $0 --test-version [<platform>]"
 	echo
 	echo "Possible target platforms are:"
 	echo " amd64      AMD64 (x86-64, x64)"
@@ -96,10 +97,6 @@ show_usage() {
 	echo "     target installation directory. If the \$XDG_DATA_HOME environment"
 	echo "     variable is not set, then the default value of \$HOME/.local/share"
 	echo "     is assumed."
-	echo
-	echo "The --non-helenos-target option will build non-HelenOS-specific"
-	echo "toolchain (i.e. it will use *-linux-* triplet instead of *-helenos)."
-	echo "Using this toolchain for building HelenOS is not supported."
 	echo
 	echo "The --test-version mode tests the currently installed version of the"
 	echo "toolchain."
