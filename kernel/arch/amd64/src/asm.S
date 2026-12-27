@@ -326,6 +326,7 @@ SYMBOL(syscall_entry)
 	movl %gs:KSEG_OFFSET_FSBASE+4, %edx
 	wrmsr
 	movq ISTATE_OFFSET_RDX(%rsp), %rdx	/* restore 3rd argument */
+	movq ISTATE_OFFSET_RCX(%rsp), %rcx	/* restore return RIP */
 
 	/*
 	 * Save the return address and the userspace stack on locations that
