@@ -37,6 +37,7 @@
 #define _LIBC_PRIVATE_THREAD_H_
 
 #include <timeint.h>
+#include <errno.h>
 #include <libarch/thread.h>
 #include <abi/proc/thread.h>
 

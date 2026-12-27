@@ -35,6 +35,7 @@
 #ifndef _LIBC_abs32le_THREAD_H_
 #define _LIBC_abs32le_THREAD_H_
 
+#include <stdint.h>
 #include <align.h>
 
 static inline uintptr_t arch_thread_prepare(void *stack, size_t stack_size,

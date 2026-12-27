@@ -29,6 +29,7 @@
 /** @file
  */
 
+#include <stdbool.h>
 #include <types/common.h>
 #include "../../../generic/private/thread.h"
 
