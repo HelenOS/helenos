@@ -180,7 +180,8 @@ static void paged_char(char32_t c)
 static unsigned int cat_file(const char *fname, size_t blen, bool hex,
     off64_t head, off64_t tail, bool tail_first)
 {
-	int fd, count = 0, reads = 0;
+	int fd;
+	int count = 0;
 	size_t bytes;
 	char *buff = NULL;
 	size_t i;
@@ -287,7 +288,6 @@ static unsigned int cat_file(const char *fname, size_t blen, bool hex,
 
 			}
 			count += bytes;
-			reads++;
 		}
 
 		if (reading_stdin)

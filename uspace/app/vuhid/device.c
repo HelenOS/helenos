@@ -141,6 +141,9 @@ errno_t add_interface_by_id(vuhid_interface_t **interfaces, const char *id,
 		return ELIMIT;
 	}
 
+	// FIXME: Not sure why this calculation is here when the value is never
+	// actually used.
+#if 0
 	/*
 	 * How may descriptors we would add?
 	 */
@@ -157,6 +160,7 @@ errno_t add_interface_by_id(vuhid_interface_t **interfaces, const char *id,
 	if (iface->report_descriptor != NULL) {
 		new_descriptor_count++;
 	}
+#endif
 
 	/* From now on, in case of errors, we goto to error_leave */
 	errno_t rc;
