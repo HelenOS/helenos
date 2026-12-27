@@ -366,6 +366,8 @@ SYMBOL(syscall_entry)
 	 */
 	testw $0xffff, ISTATE_OFFSET_RIP+6(%rsp)
 	jnz bad_rip
+	testb $0x80, ISTATE_OFFSET_RIP+5(%rsp)	/* bit 47 */
+	jnz bad_rip
 
 	cli
 
