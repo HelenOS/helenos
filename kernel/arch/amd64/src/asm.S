@@ -335,6 +335,10 @@ SYMBOL(syscall_entry)
 	movq %gs:KSEG_OFFSET_USTACK_RSP, %rax
 	movq %rax, ISTATE_OFFSET_RSP(%rsp)
 	movq %rcx, ISTATE_OFFSET_RIP(%rsp)
+	movw $(GDT_SELECTOR(UTEXT_DES) | PL_USER), ISTATE_OFFSET_CS(%rsp)
+	movw $(GDT_SELECTOR(UDATA_DES) | PL_USER), ISTATE_OFFSET_SS(%rsp)
+	movq ISTATE_OFFSET_R11(%rsp), %r11	/* saved RFLAGS */
+	movq %r11, ISTATE_OFFSET_RFLAGS(%rsp)
 
 	/*
 	 * Imitate a regular stack frame linkage.
