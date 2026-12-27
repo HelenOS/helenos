@@ -277,7 +277,7 @@ int inet_naddr_compare_mask(const inet_naddr_t *naddr, const inet_addr_t *addr)
 }
 
 static errno_t inet_addr_parse_v4(const char *str, inet_addr_t *raddr,
-    int *prefix, char **endptr)
+    unsigned long *prefix, char **endptr)
 {
 	uint32_t a = 0;
 	uint8_t b;
@@ -303,6 +303,7 @@ static errno_t inet_addr_parse_v4(const char *str, inet_addr_t *raddr,
 	if (prefix != NULL) {
 		if (*cur != '/')
 			return EINVAL;
+
 		cur++;
 
 		*prefix = strtoul(cur, &cur, 10);
@@ -325,12 +326,10 @@ static errno_t inet_addr_parse_v4(const char *str, inet_addr_t *raddr,
 	return EOK;
 }
 
-static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr, int *prefix,
-    char **endptr)
+static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr,
+    unsigned long *prefix, char **endptr)
 {
 	uint8_t data[16];
-	int explicit_groups;
-
 	memset(data, 0, 16);
 
 	const char *cur = str;
@@ -345,7 +344,7 @@ static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr, int *pref
 		wildcard_size = 16;
 	}
 
-	while (i < 16) {
+	while (i < 15) {
 		uint16_t bioctet;
 		const char *gend;
 		errno_t rc = str_uint16_t(cur, &gend, 16, false, &bioctet);
@@ -369,7 +368,7 @@ static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr, int *pref
 			break;
 		}
 
-		if (i < 16) {
+		if (i < 15) {
 			/* Handle wildcard */
 			if (gend[1] == ':') {
 				if (wildcard_pos != (size_t) -1)
@@ -386,14 +385,15 @@ static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr, int *pref
 	}
 
 	/* Number of explicitly specified groups */
-	explicit_groups = i;
+	size_t explicit_groups = i;
 
 	if (prefix != NULL) {
 		if (*cur != '/')
 			return EINVAL;
+
 		cur++;
 
-		*prefix = strtoul(cur, (char **)&cur, 10);
+		*prefix = strtoul(cur, (char **) &cur, 10);
 		if (*prefix > 128)
 			return EINVAL;
 	}
@@ -403,13 +403,9 @@ static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr, int *pref
 
 	/* Create wildcard positions */
 	if ((wildcard_pos != (size_t) -1) && (wildcard_size > 0)) {
-		size_t wildcard_shift = 16 - wildcard_size;
-
-		for (i = wildcard_pos + wildcard_shift; i > wildcard_pos; i--) {
-			size_t j = i - 1;
-			data[j + wildcard_size] = data[j];
-			data[j] = 0;
-		}
+		size_t tail_size = explicit_groups - wildcard_pos;
+		memmove(data + (16 - tail_size), data + wildcard_pos, tail_size);
+		memset(data + wildcard_pos, 0, wildcard_size);
 	} else {
 		/* Verify that all groups have been specified */
 		if (explicit_groups != 16)
@@ -418,8 +414,10 @@ static errno_t inet_addr_parse_v6(const char *str, inet_addr_t *raddr, int *pref
 
 	raddr->version = ip_v6;
 	memcpy(raddr->addr6, data, 16);
+
 	if (endptr != NULL)
-		*endptr = (char *)cur;
+		*endptr = (char *) cur;
+
 	return EOK;
 }
 
@@ -466,7 +464,7 @@ errno_t inet_naddr_parse(const char *text, inet_naddr_t *naddr, char **endptr)
 {
 	errno_t rc;
 	inet_addr_t addr;
-	int prefix;
+	unsigned long prefix;
 
 	rc = inet_addr_parse_v4(text, &addr, &prefix, endptr);
 	if (rc == EOK) {
