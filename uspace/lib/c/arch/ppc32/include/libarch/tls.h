@@ -47,6 +47,11 @@ typedef struct {
 	void *fibril_data;
 } tcb_t;
 
+typedef struct {
+	unsigned long int ti_module;
+	unsigned long int ti_offset;
+} tls_index;
+
 static inline void __tcb_raw_set(void *tls)
 {
 	asm volatile ("mr %%r2, %0\n" :: "r" (tls));
@@ -58,6 +63,8 @@ static inline void *__tcb_raw_get(void)
 	asm volatile ("mr %0, %%r2\n" : "=r" (retval));
 	return retval;
 }
+
+extern void *__tls_get_addr(tls_index *);
 
 #endif
 

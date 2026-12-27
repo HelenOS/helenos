@@ -55,26 +55,18 @@ void tls_free_arch(tcb_t *tcb, size_t size, size_t align)
  * Rtld TLS support
  */
 
-typedef struct {
-	unsigned long int ti_module;
-	unsigned long int ti_offset;
-} tls_index;
-
-void *__tls_get_addr(tls_index *ti);
-
-void *__tls_get_addr(tls_index *ti)
+void *__tls_get_addr(unsigned long int module, unsigned long int offset)
 {
-	uint8_t *tls;
-
 #ifdef CONFIG_RTLD
 	if (runtime_env != NULL) {
-		return rtld_tls_get_addr(runtime_env, __tcb_get(),
-		    ti->ti_module, ti->ti_offset);
+		return rtld_tls_get_addr(runtime_env, __tcb_get(), module,
+		    offset);
 	}
 #endif
+
 	/* Get address of static TLS block */
-	tls = tls_get();
-	return tls + ti->ti_offset;
+	uint8_t *tls = tls_get();
+	return tls + offset;
 }
 
 /** @}

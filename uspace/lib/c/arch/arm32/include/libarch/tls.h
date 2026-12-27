@@ -54,6 +54,11 @@ typedef struct {
 	void *fibril_data;
 } tcb_t;
 
+typedef struct {
+	unsigned long int ti_module;
+	unsigned long int ti_offset;
+} tls_index;
+
 static inline void *__tcb_raw_get(void)
 {
 	uint8_t *ret;
@@ -73,6 +78,8 @@ static inline void __tcb_raw_set(void *tls)
  *  @return		TLS address stored in r9 register
  */
 extern uintptr_t __aeabi_read_tp(void);
+
+extern void *__tls_get_addr(tls_index *);
 
 #endif
 

@@ -58,18 +58,17 @@ void tls_free_arch(tcb_t *tcb, size_t size, size_t align)
  * Rtld TLS support
  */
 
-typedef struct {
-	unsigned long int ti_module;
-	unsigned long int ti_offset;
-} tls_index;
-
-void __attribute__((__regparm__(1)))
-    *___tls_get_addr(tls_index *ti);
-
 void __attribute__((__regparm__(1)))
     *___tls_get_addr(tls_index *ti)
 {
-	uint8_t *tls;
+	// FIXME: To fully satisfy the ABI contract of GCC, we need to make sure
+	// that EBX, ESI, EDI, EBP, ESP, FPU, MMX, XMM, YMM, ZMM and AVX-512 mask
+	// registers are preserved.
+	//
+	// Unfortunately, this is easier said than done given the fact that the
+	// implementation is open-ended. Ideally, all functions that are
+	// transitively called from here should be compiled with
+	// -mgeneral-regs-only.
 
 #ifdef CONFIG_RTLD
 	if (runtime_env != NULL) {
@@ -77,8 +76,9 @@ void __attribute__((__regparm__(1)))
 		    ti->ti_module, ti->ti_offset);
 	}
 #endif
+
 	/* Get address of static TLS block */
-	tls = tls_get();
+	uint8_t *tls = tls_get();
 	return tls + ti->ti_offset;
 }
 

@@ -48,6 +48,11 @@ typedef struct {
 	void *pad;
 } tcb_t;
 
+typedef struct {
+	unsigned long int ti_module;
+	unsigned long int ti_offset;
+} tls_index;
+
 static inline void __tcb_raw_set(void *tls)
 {
 	asm volatile ("movq %0, %%fs:0" :: "r" (tls));
@@ -59,6 +64,8 @@ static inline void *__tcb_raw_get(void)
 	asm volatile ("movq %%fs:0, %0" : "=r" (retval));
 	return retval;
 }
+
+extern void *__tls_get_addr(tls_index *);
 
 #endif
 

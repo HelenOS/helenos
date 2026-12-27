@@ -57,6 +57,8 @@ static inline void *__tcb_raw_get(void)
 	return retval;
 }
 
+extern void *__tls_get_addr(unsigned long int, unsigned long int);
+
 #endif
 
 /** @}
