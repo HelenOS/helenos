@@ -564,7 +564,8 @@ char *strndup(const char *s, size_t n)
 		return NULL;
 	}
 
-	strncpy(dup, s, sz);
+	memcpy(dup, s, sz);
+	dup[sz] = '\0';
 	return dup;
 }
 
