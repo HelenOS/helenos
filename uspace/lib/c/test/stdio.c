@@ -131,6 +131,28 @@ PCUT_TEST(tmpfile)
 	fclose(f);
 }
 
+/** fgetc function can tell byte 0xff from the end of file */
+PCUT_TEST(fgetc_high_bytes)
+{
+	const unsigned char data[] = { 0x7f, 0x80, 0xff };
+	FILE *f;
+	size_t n;
+
+	f = tmpfile();
+	PCUT_ASSERT_NOT_NULL(f);
+
+	n = fwrite(data, 1, sizeof(data), f);
+	PCUT_ASSERT_INT_EQUALS(sizeof(data), n);
+
+	rewind(f);
+	PCUT_ASSERT_INT_EQUALS(0x7f, fgetc(f));
+	PCUT_ASSERT_INT_EQUALS(0x80, fgetc(f));
+	PCUT_ASSERT_INT_EQUALS(0xff, fgetc(f));
+	PCUT_ASSERT_INT_EQUALS(EOF, fgetc(f));
+
+	fclose(f);
+}
+
 /** tmpnam function with buffer argument */
 PCUT_TEST(tmpnam_buf)
 {
