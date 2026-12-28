@@ -203,6 +203,7 @@ test_src = files(
 	'test/str.c',
 	'test/string.c',
 	'test/strtol.c',
+	'test/time.c',
 	'test/uchar.c',
 	'test/uuid.c',
 )
