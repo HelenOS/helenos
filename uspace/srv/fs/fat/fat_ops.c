@@ -563,7 +563,6 @@ errno_t fat_destroy_node(fs_node_t *fn)
 
 	bs = block_bb_get(nodep->idx->service_id);
 	if (nodep->firstc != FAT_CLST_RES0) {
-		assert(nodep->size);
 		/* Free all clusters allocated to the node. */
 		rc = fat_free_clusters(bs, nodep->idx->service_id,
 		    nodep->firstc);

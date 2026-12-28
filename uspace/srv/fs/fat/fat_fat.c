@@ -91,7 +91,9 @@ fat_cluster_walk(fat_bs_t *bs, service_id_t service_id, fat_cluster_t firstc,
 	}
 
 	while (clst < clst_last1 && clusters < max_clusters) {
-		assert(clst >= FAT_CLST_FIRST);
+		/* The chain is damaged, for example after a power failure */
+		if (clst < FAT_CLST_FIRST)
+			return EIO;
 		if (lastc)
 			*lastc = clst;	/* remember the last cluster number */
 
@@ -100,7 +102,8 @@ fat_cluster_walk(fat_bs_t *bs, service_id_t service_id, fat_cluster_t firstc,
 		if (rc != EOK)
 			return rc;
 
-		assert(clst != clst_bad);
+		if (clst == clst_bad)
+			return EIO;
 		clusters++;
 	}
 
@@ -214,7 +217,9 @@ _fat_block_get(block_t **block, fat_bs_t *bs, service_id_t service_id,
 	rc = fat_cluster_walk(bs, service_id, fcl, &c, &clusters, max_clusters);
 	if (rc != EOK)
 		return rc;
-	assert(clusters == max_clusters);
+	/* The chain is shorter than the file */
+	if (clusters != max_clusters)
+		return EIO;
 
 	rc = block_get(block, service_id, CLBN2PBN(bs, c, bn), flags);
 
@@ -752,7 +757,12 @@ fat_free_clusters(fat_bs_t *bs, service_id_t service_id, fat_cluster_t firstc)
 
 	/* Mark all clusters in the chain as free in all copies of FAT. */
 	while (firstc < FAT_CLST_LAST1(bs)) {
-		assert(firstc >= FAT_CLST_FIRST && firstc < clst_bad);
+		/*
+		 * The rest of a damaged chain cannot be found. It must not
+		 * prevent from removing the file.
+		 */
+		if (firstc < FAT_CLST_FIRST || firstc >= clst_bad)
+			break;
 
 		rc = fat_get_cluster(bs, service_id, FAT1, firstc, &nextc);
 		if (rc != EOK)
