@@ -73,19 +73,19 @@
 			    __func__, __FILE__, __LINE__, #expr, msg); \
 	} while (0)
 
-/** Static assert macro
- *
- */
-#define static_assert \
-	_Static_assert
-
 #else /* CONFIG_DEBUG */
 
 #define assert(expr) ((void) 0)
 #define assert_verbose(expr, msg) ((void) 0)
-#define static_assert(expr, msg) ((void) 0)
 
 #endif /* CONFIG_DEBUG */
+
+/** Static assert macro
+ *
+ * It costs nothing in run time, so it does not depend on CONFIG_DEBUG.
+ */
+#define static_assert \
+	_Static_assert
 
 #endif
 

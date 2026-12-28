@@ -78,6 +78,7 @@ void semaphore_down(semaphore_t *sem)
 {
 	errno_t rc = waitq_sleep(&sem->wq);
 	assert(rc == EOK);
+	(void) rc;
 }
 
 /** Semaphore up
