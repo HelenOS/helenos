@@ -193,6 +193,10 @@ static errno_t input_fibril(void *arg)
 {
 	console_ctrl_t *con = console_init(stdin, stdout);
 
+	/* The output can be a file, nobody can press keys then */
+	if (con == NULL)
+		return 0;
+
 	while (true) {
 		cons_event_t ev;
 		errno_t rc;
