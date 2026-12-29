@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -226,7 +226,7 @@ errno_t pci_ide_channel_init(pci_ide_ctrl_t *ctrl, pci_ide_channel_t *chan,
 	ddf_msg(LVL_DEBUG, "Allocate PRD table");
 
 	buffer = AS_AREA_ANY;
-	rc = dmamem_map_anonymous(sizeof (pci_ide_prd_t), DMAMEM_4GiB | 0xffff,
+	rc = dmamem_map_anonymous(sizeof(pci_ide_prd_t), DMAMEM_4GiB | 0xffff,
 	    AS_AREA_WRITE | AS_AREA_READ, 0, &chan->prdt_pa, &buffer);
 	if (rc != EOK) {
 		ddf_msg(LVL_NOTE, "Failed allocating PRD table.");

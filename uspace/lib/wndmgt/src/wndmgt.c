@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -165,7 +165,7 @@ errno_t wndmgt_get_window_list(wndmgt_t *wndmgt, wndmgt_window_list_t **rlist)
 	req = async_send_0(exch, WNDMGT_GET_WINDOW_LIST, &answer);
 
 	/* Receive window list length */
-	rc = async_data_read_start(exch, &nwindows, sizeof (nwindows));
+	rc = async_data_read_start(exch, &nwindows, sizeof(nwindows));
 	if (rc != EOK) {
 		async_exchange_end(exch);
 		async_wait_for(req, &rc);
@@ -180,7 +180,7 @@ errno_t wndmgt_get_window_list(wndmgt_t *wndmgt, wndmgt_window_list_t **rlist)
 	}
 
 	/* Receive window list */
-	rc = async_data_read_start(exch, windows, nwindows * sizeof (sysarg_t));
+	rc = async_data_read_start(exch, windows, nwindows * sizeof(sysarg_t));
 	async_exchange_end(exch);
 
 	if (rc != EOK) {
@@ -234,7 +234,7 @@ errno_t wndmgt_get_window_info(wndmgt_t *wndmgt, sysarg_t wnd_id,
 	req = async_send_1(exch, WNDMGT_GET_WINDOW_INFO, wnd_id, &answer);
 
 	/* Receive caption size */
-	rc = async_data_read_start(exch, &capsize, sizeof (capsize));
+	rc = async_data_read_start(exch, &capsize, sizeof(capsize));
 	if (rc != EOK) {
 		async_exchange_end(exch);
 		async_wait_for(req, &rc);

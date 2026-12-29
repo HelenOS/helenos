@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -347,7 +347,6 @@ errno_t console_gc_resize(console_gc_t *cgc)
 error:
 	return rc;
 }
-
 
 /** Get generic graphic context from console GC.
  *

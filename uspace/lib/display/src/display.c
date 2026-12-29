@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -208,7 +208,7 @@ errno_t display_window_create(display_t *display, display_wnd_params_t *params,
 
 	/* Write fixed fields */
 	rc = async_data_write_start(exch, &eparams,
-	    sizeof (display_wnd_params_enc_t));
+	    sizeof(display_wnd_params_enc_t));
 	if (rc != EOK) {
 		async_exchange_end(exch);
 		async_forget(req);
@@ -320,7 +320,7 @@ errno_t display_window_move_req(display_window_t *window, gfx_coord2_t *pos,
 	exch = async_exchange_begin(window->display->sess);
 	req = async_send_2(exch, DISPLAY_WINDOW_MOVE_REQ, window->id,
 	    pos_id, &answer);
-	rc = async_data_write_start(exch, (void *)pos, sizeof (gfx_coord2_t));
+	rc = async_data_write_start(exch, (void *)pos, sizeof(gfx_coord2_t));
 	async_exchange_end(exch);
 	if (rc != EOK) {
 		async_forget(req);
@@ -353,7 +353,7 @@ errno_t display_window_move(display_window_t *window, gfx_coord2_t *dpos)
 
 	exch = async_exchange_begin(window->display->sess);
 	req = async_send_1(exch, DISPLAY_WINDOW_MOVE, window->id, &answer);
-	rc = async_data_write_start(exch, dpos, sizeof (gfx_coord2_t));
+	rc = async_data_write_start(exch, dpos, sizeof(gfx_coord2_t));
 	async_exchange_end(exch);
 	if (rc != EOK) {
 		async_forget(req);
@@ -384,7 +384,7 @@ errno_t display_window_get_pos(display_window_t *window, gfx_coord2_t *dpos)
 
 	exch = async_exchange_begin(window->display->sess);
 	req = async_send_1(exch, DISPLAY_WINDOW_GET_POS, window->id, &answer);
-	rc = async_data_read_start(exch, dpos, sizeof (gfx_coord2_t));
+	rc = async_data_read_start(exch, dpos, sizeof(gfx_coord2_t));
 	async_exchange_end(exch);
 	if (rc != EOK) {
 		async_forget(req);
@@ -416,7 +416,7 @@ errno_t display_window_get_max_rect(display_window_t *window, gfx_rect_t *rect)
 	exch = async_exchange_begin(window->display->sess);
 	req = async_send_1(exch, DISPLAY_WINDOW_GET_MAX_RECT, window->id,
 	    &answer);
-	rc = async_data_read_start(exch, rect, sizeof (gfx_rect_t));
+	rc = async_data_read_start(exch, rect, sizeof(gfx_rect_t));
 	async_exchange_end(exch);
 	if (rc != EOK) {
 		async_forget(req);
@@ -453,7 +453,7 @@ errno_t display_window_resize_req(display_window_t *window,
 	exch = async_exchange_begin(window->display->sess);
 	req = async_send_3(exch, DISPLAY_WINDOW_RESIZE_REQ, window->id,
 	    (sysarg_t) rsztype, pos_id, &answer);
-	rc = async_data_write_start(exch, (void *)pos, sizeof (gfx_coord2_t));
+	rc = async_data_write_start(exch, (void *)pos, sizeof(gfx_coord2_t));
 	async_exchange_end(exch);
 	if (rc != EOK) {
 		async_forget(req);
@@ -522,7 +522,8 @@ errno_t display_window_resize(display_window_t *window, gfx_coord2_t *offs,
 
 	exch = async_exchange_begin(window->display->sess);
 	req = async_send_1(exch, DISPLAY_WINDOW_RESIZE, window->id, &answer);
-	rc = async_data_write_start(exch, &wresize, sizeof (display_wnd_resize_t));
+	rc = async_data_write_start(exch, &wresize,
+	    sizeof(display_wnd_resize_t));
 	async_exchange_end(exch);
 	if (rc != EOK) {
 		async_forget(req);

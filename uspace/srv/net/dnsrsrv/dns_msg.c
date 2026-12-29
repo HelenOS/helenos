@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -364,7 +364,7 @@ static errno_t dns_question_decode(dns_pdu_t *pdu, size_t boff,
 	size_t name_eoff;
 	errno_t rc;
 
-	question = calloc(1, sizeof (dns_question_t));
+	question = calloc(1, sizeof(dns_question_t));
 	if (question == NULL)
 		return ENOMEM;
 

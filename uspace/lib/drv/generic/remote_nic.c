@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Jiri Svoboda
  * Copyright (c) 2011 Radim Vansa
  * All rights reserved.
  *
@@ -1513,7 +1514,7 @@ static void remote_nic_get_device_info(ddf_fun_t *dev, void *iface,
 			return;
 		}
 
-		if (max_len < sizeof (nic_device_info_t)) {
+		if (max_len < sizeof(nic_device_info_t)) {
 			async_answer_0(&data, ELIMIT);
 			async_answer_0(call, ELIMIT);
 			return;
@@ -1685,7 +1686,7 @@ static void remote_nic_unicast_get_mode(ddf_fun_t *dev, void *iface,
 	nic_address_t *address_list = NULL;
 
 	if (max_count != 0) {
-		address_list = malloc(max_count * sizeof (nic_address_t));
+		address_list = malloc(max_count * sizeof(nic_address_t));
 		if (!address_list) {
 			async_answer_0(call, ENOMEM);
 			return;
@@ -1847,7 +1848,7 @@ static void remote_nic_multicast_set_mode(ddf_fun_t *dev, void *iface,
 			return;
 		}
 
-		if (length != address_count * sizeof (nic_address_t)) {
+		if (length != address_count * sizeof(nic_address_t)) {
 			async_answer_0(&data, ELIMIT);
 			async_answer_0(call, ELIMIT);
 			return;
@@ -2272,7 +2273,7 @@ static void remote_nic_wol_virtue_list(ddf_fun_t *dev, void *iface,
 		}
 	}
 
-	memset(id_list, 0, max_count * sizeof (nic_wv_id_t));
+	memset(id_list, 0, max_count * sizeof(nic_wv_id_t));
 
 	errno_t rc = nic_iface->wol_virtue_list(dev, type, max_count, id_list,
 	    &count);

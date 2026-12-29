@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -224,7 +224,7 @@ static errno_t ipc_gc_bitmap_create_normal(void *arg,
 
 	exch = async_exchange_begin(ipcgc->sess);
 	req = async_send_0(exch, GC_BITMAP_CREATE, &answer);
-	rc = async_data_write_start(exch, params, sizeof (gfx_bitmap_params_t));
+	rc = async_data_write_start(exch, params, sizeof(gfx_bitmap_params_t));
 	if (rc != EOK) {
 		async_forget(req);
 		goto error;
@@ -299,7 +299,7 @@ static errno_t ipc_gc_bitmap_create_direct_output(void *arg,
 
 	exch = async_exchange_begin(ipcgc->sess);
 	req = async_send_0(exch, GC_BITMAP_CREATE_DOUTPUT, &answer);
-	rc = async_data_write_start(exch, params, sizeof (gfx_bitmap_params_t));
+	rc = async_data_write_start(exch, params, sizeof(gfx_bitmap_params_t));
 	if (rc != EOK) {
 		async_forget(req);
 		goto error;
@@ -414,7 +414,7 @@ static errno_t ipc_gc_bitmap_render(void *bm, gfx_rect_t *srect0,
 	req = async_send_3(exch, GC_BITMAP_RENDER, ipcbm->bmp_id, offs.x,
 	    offs.y, &answer);
 
-	rc = async_data_write_start(exch, &srect, sizeof (gfx_rect_t));
+	rc = async_data_write_start(exch, &srect, sizeof(gfx_rect_t));
 	if (rc != EOK) {
 		async_forget(req);
 		goto error;

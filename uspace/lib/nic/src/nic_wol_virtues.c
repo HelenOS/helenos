@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Jiri Svoboda
  * Copyright (c) 2011 Radim Vansa
  * All rights reserved.
  *
@@ -132,15 +133,15 @@ errno_t nic_wol_virtues_verify(nic_wv_type_t type, const void *data, size_t leng
 	case NIC_WV_LINK_CHANGE:
 		return EOK;
 	case NIC_WV_DESTINATION:
-		return length == sizeof (nic_address_t) ? EOK : EINVAL;
+		return length == sizeof(nic_address_t) ? EOK : EINVAL;
 	case NIC_WV_DIRECTED_IPV4:
-		return length == sizeof (nic_wv_ipv4_data_t) ? EOK : EINVAL;
+		return length == sizeof(nic_wv_ipv4_data_t) ? EOK : EINVAL;
 	case NIC_WV_DIRECTED_IPV6:
-		return length == sizeof (nic_wv_ipv6_data_t) ? EOK : EINVAL;
+		return length == sizeof(nic_wv_ipv6_data_t) ? EOK : EINVAL;
 	case NIC_WV_FULL_MATCH:
 		return length % 2 == 0 ? EOK : EINVAL;
 	case NIC_WV_MAGIC_PACKET:
-		return data == NULL || length == sizeof (nic_wv_magic_packet_data_t) ?
+		return data == NULL || length == sizeof(nic_wv_magic_packet_data_t) ?
 		    EOK : EINVAL;
 	default:
 		return ENOTSUP;

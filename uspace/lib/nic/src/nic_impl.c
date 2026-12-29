@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Jiri Svoboda
  * Copyright (c) 2011 Radim Vansa
  * All rights reserved.
  *
@@ -140,7 +141,7 @@ errno_t nic_set_state_impl(ddf_fun_t *fun, nic_device_state_t state)
 		nic_rxc_set_addr(&nic_data->rx_control, NULL,
 		    &nic_data->default_mac);
 		fibril_rwlock_write_unlock(&nic_data->rxc_lock);
-		memcpy(&nic_data->mac, &nic_data->default_mac, sizeof (nic_address_t));
+		memcpy(&nic_data->mac, &nic_data->default_mac, sizeof(nic_address_t));
 
 		fibril_rwlock_write_lock(&nic_data->wv_lock);
 		nic_wol_virtues_clear(&nic_data->wol_virtues);
@@ -223,7 +224,7 @@ errno_t nic_get_address_impl(ddf_fun_t *fun, nic_address_t *address)
 	assert(address);
 	nic_t *nic_data = nic_get_from_ddf_fun(fun);
 	fibril_rwlock_read_lock(&nic_data->main_lock);
-	memcpy(address, &nic_data->mac, sizeof (nic_address_t));
+	memcpy(address, &nic_data->mac, sizeof(nic_address_t));
 	fibril_rwlock_read_unlock(&nic_data->main_lock);
 	return EOK;
 }
@@ -242,7 +243,7 @@ errno_t nic_get_stats_impl(ddf_fun_t *fun, nic_device_stats_t *stats)
 	nic_t *nic_data = nic_get_from_ddf_fun(fun);
 	assert (stats != NULL);
 	fibril_rwlock_read_lock(&nic_data->stats_lock);
-	memcpy(stats, &nic_data->stats, sizeof (nic_device_stats_t));
+	memcpy(stats, &nic_data->stats, sizeof(nic_device_stats_t));
 	fibril_rwlock_read_unlock(&nic_data->stats_lock);
 	return EOK;
 }
@@ -534,7 +535,7 @@ errno_t nic_wol_virtue_add_impl(ddf_fun_t *fun, nic_wv_type_t type,
 	if (nic_wol_virtues_verify(type, data, length) != EOK) {
 		return EINVAL;
 	}
-	nic_wol_virtue_t *virtue = malloc(sizeof (nic_wol_virtue_t));
+	nic_wol_virtue_t *virtue = malloc(sizeof(nic_wol_virtue_t));
 	if (virtue == NULL) {
 		return ENOMEM;
 	}

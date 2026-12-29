@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Jiri Svoboda
  * Copyright (c) 2019 CHTCHEGLOV Ilia
  * All rights reserved.
  *
@@ -222,28 +223,28 @@ static void fr_azerty_destroy (layout_t *s)
 
 static char32_t fr_azerty_parse_ev (layout_t *s, kbd_event_t *e)
 {
-	char32_t c = translate (e->key, map_neutral, sizeof (map_neutral) / sizeof (char32_t));
+	char32_t c = translate (e->key, map_neutral, sizeof(map_neutral) / sizeof(char32_t));
 	if (c)
 		return c;
 
 	if ((e->mods & KM_SHIFT))
-		c = translate (e->key, map_shifted, sizeof (map_shifted) / sizeof (char32_t));
+		c = translate (e->key, map_shifted, sizeof(map_shifted) / sizeof(char32_t));
 	else
-		c = translate (e->key, map_not_shifted, sizeof (map_not_shifted) / sizeof (char32_t));
+		c = translate (e->key, map_not_shifted, sizeof(map_not_shifted) / sizeof(char32_t));
 
 	if (c)
 		return c;
 
 	if (((e->mods & KM_SHIFT)) ^ ((e->mods & KM_CAPS_LOCK)))
-		c = translate (e->key, map_ucase, sizeof (map_ucase) / sizeof (char32_t));
+		c = translate (e->key, map_ucase, sizeof(map_ucase) / sizeof(char32_t));
 	else
-		c = translate (e->key, map_lcase, sizeof (map_lcase) / sizeof (char32_t));
+		c = translate (e->key, map_lcase, sizeof(map_lcase) / sizeof(char32_t));
 
 	if (c)
 		return c;
 
 	if ((e->mods & KM_NUM_LOCK))
-		c = translate (e->key, map_numeric, sizeof (map_numeric) / sizeof (char32_t));
+		c = translate (e->key, map_numeric, sizeof(map_numeric) / sizeof(char32_t));
 	else
 		c = 0;
 

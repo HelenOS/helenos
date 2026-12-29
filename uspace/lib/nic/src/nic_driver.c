@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Jiri Svoboda
  * Copyright (c) 2011 Radim Vansa
  * Copyright (c) 2011 Jiri Michalec
  * All rights reserved.
@@ -339,7 +340,7 @@ nic_frame_list_t *nic_alloc_frame_list(void)
 	} else {
 		fibril_mutex_unlock(&nic_globals.lock);
 
-		frames = malloc(sizeof (nic_frame_list_t));
+		frames = malloc(sizeof(nic_frame_list_t));
 		if (frames != NULL)
 			list_initialize(frames);
 	}

@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Jiri Svoboda
  * Copyright (c) 2011 Radim Vansa
  * All rights reserved.
  *
@@ -352,7 +353,7 @@ errno_t nic_rxc_vlan_get_mask(const nic_rxc_t *rxc, nic_vlan_mask_t *mask)
 	if (rxc->vlan_mask == NULL) {
 		return ENOENT;
 	}
-	memcpy(mask, rxc->vlan_mask, sizeof (nic_vlan_mask_t));
+	memcpy(mask, rxc->vlan_mask, sizeof(nic_vlan_mask_t));
 	return EOK;
 }
 
@@ -375,12 +376,12 @@ errno_t nic_rxc_vlan_set_mask(nic_rxc_t *rxc, const nic_vlan_mask_t *mask)
 		return EOK;
 	}
 	if (!rxc->vlan_mask) {
-		rxc->vlan_mask = malloc(sizeof (nic_vlan_mask_t));
+		rxc->vlan_mask = malloc(sizeof(nic_vlan_mask_t));
 		if (rxc->vlan_mask == NULL) {
 			return ENOMEM;
 		}
 	}
-	memcpy(rxc->vlan_mask, mask, sizeof (nic_vlan_mask_t));
+	memcpy(rxc->vlan_mask, mask, sizeof(nic_vlan_mask_t));
 	return EOK;
 }
 

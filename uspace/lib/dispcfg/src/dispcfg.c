@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Jiri Svoboda
+ * Copyright (c) 2026 Jiri Svoboda
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -166,7 +166,7 @@ errno_t dispcfg_get_seat_list(dispcfg_t *dispcfg, dispcfg_seat_list_t **rlist)
 	req = async_send_0(exch, DISPCFG_GET_SEAT_LIST, &answer);
 
 	/* Receive seat list length */
-	rc = async_data_read_start(exch, &nseats, sizeof (nseats));
+	rc = async_data_read_start(exch, &nseats, sizeof(nseats));
 	if (rc != EOK) {
 		async_exchange_end(exch);
 		async_wait_for(req, &rc);
@@ -181,7 +181,7 @@ errno_t dispcfg_get_seat_list(dispcfg_t *dispcfg, dispcfg_seat_list_t **rlist)
 	}
 
 	/* Receive seat list */
-	rc = async_data_read_start(exch, seats, nseats * sizeof (sysarg_t));
+	rc = async_data_read_start(exch, seats, nseats * sizeof(sysarg_t));
 	async_exchange_end(exch);
 
 	if (rc != EOK) {
@@ -235,7 +235,7 @@ errno_t dispcfg_get_seat_info(dispcfg_t *dispcfg, sysarg_t seat_id,
 	req = async_send_1(exch, DISPCFG_GET_SEAT_INFO, seat_id, &answer);
 
 	/* Receive name size */
-	rc = async_data_read_start(exch, &namesize, sizeof (namesize));
+	rc = async_data_read_start(exch, &namesize, sizeof(namesize));
 	if (rc != EOK) {
 		async_exchange_end(exch);
 		async_wait_for(req, &rc);
@@ -401,7 +401,7 @@ errno_t dispcfg_get_asgn_dev_list(dispcfg_t *dispcfg, sysarg_t seat_id,
 	req = async_send_1(exch, DISPCFG_GET_ASGN_DEV_LIST, seat_id, &answer);
 
 	/* Receive device list length */
-	rc = async_data_read_start(exch, &ndevs, sizeof (ndevs));
+	rc = async_data_read_start(exch, &ndevs, sizeof(ndevs));
 	if (rc != EOK) {
 		async_exchange_end(exch);
 		async_wait_for(req, &rc);
@@ -416,7 +416,7 @@ errno_t dispcfg_get_asgn_dev_list(dispcfg_t *dispcfg, sysarg_t seat_id,
 	}
 
 	/* Receive device list */
-	rc = async_data_read_start(exch, devs, ndevs * sizeof (sysarg_t));
+	rc = async_data_read_start(exch, devs, ndevs * sizeof(sysarg_t));
 	async_exchange_end(exch);
 
 	if (rc != EOK) {
