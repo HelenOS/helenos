@@ -53,6 +53,8 @@ extern smenu_entry_t *tbarcfg_smenu_last(tbarcfg_t *);
 extern smenu_entry_t *tbarcfg_smenu_prev(smenu_entry_t *);
 extern const char *smenu_entry_get_caption(smenu_entry_t *);
 extern const char *smenu_entry_get_cmd(smenu_entry_t *);
+extern const char *smenu_entry_get_secname(smenu_entry_t *);
+extern const char *smenu_entry_get_fname(smenu_entry_t *);
 extern bool smenu_entry_get_terminal(smenu_entry_t *);
 extern bool smenu_entry_get_separator(smenu_entry_t *);
 extern errno_t smenu_entry_set_caption(smenu_entry_t *, const char *);

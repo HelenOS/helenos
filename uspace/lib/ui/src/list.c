@@ -903,6 +903,16 @@ errno_t ui_list_entry_set_caption(ui_list_entry_t *entry, const char *caption)
 	return EOK;
 }
 
+/** Get list entry caption.
+ *
+ * @param entry UI list entry
+ * @return List entry caption
+ */
+const char *ui_list_entry_get_caption(ui_list_entry_t *entry)
+{
+	return entry->caption;
+}
+
 /** Clear UI list entry list.
  *
  * @param list UI list

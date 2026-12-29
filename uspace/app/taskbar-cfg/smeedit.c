@@ -33,6 +33,7 @@
  */
 
 #include <gfx/coord.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ui/checkbox.h>
@@ -94,7 +95,10 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 	ui_resource_t *res;
 	const char *cmd;
 	const char *caption;
+	const char *fname;
 	bool terminal;
+	ui_list_entry_attr_t eattr;
+	ui_list_entry_t *sentry;
 	errno_t rc;
 
 	ui = smenu->tbarcfg->ui;
@@ -103,10 +107,12 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 		cmd = smenu_entry_get_cmd(smentry->entry);
 		caption = smenu_entry_get_caption(smentry->entry);
 		terminal = smenu_entry_get_terminal(smentry->entry);
+		fname = smenu_entry_get_fname(smentry->entry);
 	} else {
 		cmd = "";
 		caption = "";
 		terminal = false;
+		fname = "";
 	}
 
 	smee = calloc(1, sizeof(smeedit_t));
@@ -125,12 +131,12 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 		params.rect.p0.x = 0;
 		params.rect.p0.y = 0;
 		params.rect.p1.x = 50;
-		params.rect.p1.y = 13;
+		params.rect.p1.y = 22;
 	} else {
 		params.rect.p0.x = 0;
 		params.rect.p0.y = 0;
 		params.rect.p1.x = 370;
-		params.rect.p1.y = 230;
+		params.rect.p1.y = 390;
 	}
 
 	rc = ui_window_create(ui, &params, &window);
@@ -258,6 +264,99 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 		goto error;
 	}
 
+	/* Section label */
+
+	rc = ui_label_create(res, "Section:", &smee->lsection);
+	if (rc != EOK)
+		goto error;
+
+	/* FIXME: Auto layout */
+	if (ui_is_textmode(ui)) {
+		rect.p0.x = 3;
+		rect.p0.y = 8;
+		rect.p1.x = 20;
+		rect.p1.y = 9;
+	} else {
+		rect.p0.x = 10;
+		rect.p0.y = 155;
+		rect.p1.x = 190;
+		rect.p1.y = 170;
+	}
+
+	ui_label_set_rect(smee->lsection, &rect);
+
+	rc = ui_fixed_add(smee->fixed, ui_label_ctl(smee->lsection));
+	if (rc != EOK) {
+		printf("Error adding control to layout.\n");
+		goto error;
+	}
+
+	/* Section list entry */
+
+	rc = ui_list_create(window, false, &smee->esection);
+	if (rc != EOK)
+		goto error;
+
+	ui_list_entry_attr_init(&eattr);
+	eattr.caption = "aaa-run";
+
+	rc = ui_list_entry_append(smee->esection, &eattr, &sentry);
+	if (rc != EOK)
+		goto error;
+
+	ui_list_set_cursor(smee->esection, sentry);
+
+	eattr.caption = "accesories";
+
+	rc = ui_list_entry_append(smee->esection, &eattr, NULL);
+	if (rc != EOK)
+		goto error;
+
+	eattr.caption = "config";
+
+	rc = ui_list_entry_append(smee->esection, &eattr, NULL);
+	if (rc != EOK)
+		goto error;
+
+	eattr.caption = "demos";
+
+	rc = ui_list_entry_append(smee->esection, &eattr, NULL);
+	if (rc != EOK)
+		goto error;
+
+	eattr.caption = "system-utils";
+
+	rc = ui_list_entry_append(smee->esection, &eattr, NULL);
+	if (rc != EOK)
+		goto error;
+
+	eattr.caption = "zzz-os";
+
+	rc = ui_list_entry_append(smee->esection, &eattr, NULL);
+	if (rc != EOK)
+		goto error;
+
+	/* FIXME: Auto layout */
+	if (ui_is_textmode(ui)) {
+		rect.p0.x = 3;
+		rect.p0.y = 9;
+		rect.p1.x = 48;
+		rect.p1.y = 14;
+	} else {
+		rect.p0.x = 10;
+		rect.p0.y = 170;
+		rect.p1.x = 360;
+		rect.p1.y = 240;
+	}
+
+	ui_list_set_rect(smee->esection, &rect);
+
+	rc = ui_fixed_add(smee->fixed, ui_list_ctl(smee->esection));
+	if (rc != EOK) {
+		printf("Error adding control to layout.\n");
+		goto error;
+	}
+
 	/* Start in terminal checkbox */
 
 	rc = ui_checkbox_create(res, "Start in terminal", &smee->cbterminal);
@@ -267,14 +366,14 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 	/* FIXME: Auto layout */
 	if (ui_is_textmode(ui)) {
 		rect.p0.x = 3;
-		rect.p0.y = 8;
+		rect.p0.y = 15;
 		rect.p1.x = 6;
-		rect.p1.y = 9;
+		rect.p1.y = 16;
 	} else {
 		rect.p0.x = 10;
-		rect.p0.y = 155;
+		rect.p0.y = 260;
 		rect.p1.x = 360;
-		rect.p1.y = 170;
+		rect.p1.y = 285;
 	}
 
 	ui_checkbox_set_rect(smee->cbterminal, &rect);
@@ -286,6 +385,62 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 		goto error;
 	}
 
+	/* Entry file name label */
+
+	rc = ui_label_create(res, "Entry file name:", &smee->lfname);
+	if (rc != EOK)
+		goto error;
+
+	/* FIXME: Auto layout */
+	if (ui_is_textmode(ui)) {
+		rect.p0.x = 3;
+		rect.p0.y = 17;
+		rect.p1.x = 48;
+		rect.p1.y = 18;
+	} else {
+		rect.p0.x = 10;
+		rect.p0.y = 295;
+		rect.p1.x = 190;
+		rect.p1.y = 315;
+	}
+
+	ui_label_set_rect(smee->lfname, &rect);
+
+	rc = ui_fixed_add(smee->fixed, ui_label_ctl(smee->lfname));
+	if (rc != EOK) {
+		printf("Error adding control to layout.\n");
+		goto error;
+	}
+
+	/* Entry file name entry */
+
+	rc = ui_entry_create(window, fname, &smee->efname);
+	if (rc != EOK)
+		goto error;
+
+	/* FIXME: Auto layout */
+	if (ui_is_textmode(ui)) {
+		rect.p0.x = 3;
+		rect.p0.y = 18;
+		rect.p1.x = 48;
+		rect.p1.y = 19;
+	} else {
+		rect.p0.x = 10;
+		rect.p0.y = 315;
+		rect.p1.x = 360;
+		rect.p1.y = 340;
+	}
+
+	ui_entry_set_rect(smee->efname, &rect);
+
+	rc = ui_fixed_add(smee->fixed, ui_entry_ctl(smee->efname));
+	if (rc != EOK) {
+		printf("Error adding control to layout.\n");
+		goto error;
+	}
+
+	/* Caption label */
+
 	/* OK button */
 
 	rc = ui_pbutton_create(res, "OK", &smee->bok);
@@ -295,14 +450,14 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 	/* FIXME: Auto layout */
 	if (ui_is_textmode(ui)) {
 		rect.p0.x = 23;
-		rect.p0.y = 10;
+		rect.p0.y = 20;
 		rect.p1.x = 35;
-		rect.p1.y = 11;
+		rect.p1.y = 21;
 	} else {
 		rect.p0.x = 190;
-		rect.p0.y = 190;
+		rect.p0.y = 350;
 		rect.p1.x = 270;
-		rect.p1.y = 215;
+		rect.p1.y = 375;
 	}
 
 	ui_pbutton_set_cb(smee->bok, &smeedit_ok_button_cb, (void *)smee);
@@ -324,14 +479,14 @@ errno_t smeedit_create(startmenu_t *smenu, startmenu_entry_t *smentry,
 	/* FIXME: Auto layout */
 	if (ui_is_textmode(ui)) {
 		rect.p0.x = 36;
-		rect.p0.y = 10;
+		rect.p0.y = 20;
 		rect.p1.x = 48;
-		rect.p1.y = 11;
+		rect.p1.y = 21;
 	} else {
 		rect.p0.x = 280;
-		rect.p0.y = 190;
+		rect.p0.y = 350;
 		rect.p1.x = 360;
-		rect.p1.y = 215;
+		rect.p1.y = 375;
 	}
 
 	ui_pbutton_set_cb(smee->bcancel, &smeedit_cancel_button_cb,
@@ -377,27 +532,35 @@ static void smeedit_ok_clicked(ui_pbutton_t *bok, void *arg)
 {
 	smeedit_t *smee;
 	smenu_entry_t *entry;
-	startmenu_entry_t *smentry;
 	const char *cmd;
 	const char *caption;
+	const char *secname;
+	const char *fname;
 	bool terminal;
+	ui_list_entry_t *sentry;
 	errno_t rc;
 
 	(void)bok;
 	smee = (smeedit_t *)arg;
 
+	sentry = ui_list_get_cursor(smee->esection);
+
 	cmd = ui_entry_get_text(smee->ecmd);
 	caption = ui_entry_get_text(smee->ecaption);
 	terminal = ui_checkbox_get_checked(smee->cbterminal);
+	secname = ui_list_entry_get_caption(sentry);
+	fname = ui_entry_get_text(smee->efname);
 
 	if (smee->smentry == NULL) {
 		/* Create new entry */
 		rc = smenu_entry_create(smee->startmenu->tbarcfg->tbarcfg,
-		    "test", "test", caption, cmd, terminal, &entry);
+		    secname, fname, caption, cmd, terminal, &entry);
 		if (rc != EOK)
 			return;
 
-		rc = startmenu_insert(smee->startmenu, entry, &smentry);
+		/* XXX Not optimal, but currently no other good way to do this. */
+		rc = startmenu_populate(smee->startmenu,
+		    smee->startmenu->tbarcfg->tbarcfg);
 		if (rc != EOK)
 			return;
 

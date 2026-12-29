@@ -39,6 +39,7 @@
 #include <ui/checkbox.h>
 #include <ui/fixed.h>
 #include <ui/label.h>
+#include <ui/list.h>
 #include <ui/entry.h>
 #include <ui/pbutton.h>
 #include <ui/window.h>
@@ -57,12 +58,20 @@ typedef struct smeedit {
 	ui_label_t *lcaption;
 	/** Caption entry */
 	ui_entry_t *ecaption;
+	/** 'Section' label */
+	ui_label_t *lsection;
+	/** Section list entry */
+	ui_list_t *esection;
 	/** 'Command' label */
 	ui_label_t *lcmd;
 	/** Command entry */
 	ui_entry_t *ecmd;
 	/** Start in terminal checkbox */
 	ui_checkbox_t *cbterminal;
+	/** 'Entry file name' label */
+	ui_label_t *lfname;
+	/** Entry file name entry */
+	ui_entry_t *efname;
 	/** OK button */
 	ui_pbutton_t *bok;
 	/** Cancel button */

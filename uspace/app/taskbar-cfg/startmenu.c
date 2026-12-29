@@ -34,6 +34,7 @@
 
 #include <gfx/coord.h>
 #include <loc.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <str.h>
@@ -281,6 +282,24 @@ error:
 	return rc;
 }
 
+/** Remove all entries form start menu.
+ *
+ * @param smenu Start menu configuration tab
+ */
+static void startmenu_empty(startmenu_t *smenu)
+{
+	ui_list_entry_t *lentry;
+	startmenu_entry_t *entry;
+
+	lentry = ui_list_first(smenu->entries_list);
+	while (lentry != NULL) {
+		entry = (startmenu_entry_t *)ui_list_entry_get_arg(lentry);
+		free(entry);
+		ui_list_entry_delete(lentry);
+		lentry = ui_list_first(smenu->entries_list);
+	}
+}
+
 /** Populate start menu tab with start menu configuration data
  *
  * @param smenu Start menu configuration tab
@@ -292,6 +311,8 @@ errno_t startmenu_populate(startmenu_t *smenu, tbarcfg_t *tbarcfg)
 	smenu_entry_t *entry;
 	startmenu_entry_t *smentry;
 	errno_t rc;
+
+	startmenu_empty(smenu);
 
 	entry = tbarcfg_smenu_first(tbarcfg);
 	while (entry != NULL) {
@@ -358,7 +379,9 @@ errno_t startmenu_insert(startmenu_t *smenu, smenu_entry_t *entry,
 
 	attr.arg = (void *)smentry;
 
-	rc = ui_list_entry_append(smenu->entries_list, &attr, &smentry->lentry);
+	rc = ui_list_entry_append(smenu->entries_list, &attr,
+	    &smentry->lentry);
+
 	if (rc != EOK) {
 		free(smentry);
 		return rc;

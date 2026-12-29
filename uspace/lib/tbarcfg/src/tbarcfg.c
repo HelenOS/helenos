@@ -52,6 +52,9 @@ static void tbarcfg_notify_conn(ipc_call_t *, void *);
 static errno_t smenu_entry_save(smenu_entry_t *);
 static int tbarcfg_smenu_sort(tbarcfg_t *);
 static errno_t smenu_entry_sep_create(tbarcfg_t *, smenu_entry_t **);
+errno_t smenu_entry_create_int(tbarcfg_t *, const char *,
+    const char *fname, const char *, const char *cmd, bool,
+    smenu_entry_t **);
 static void smenu_entry_destroy(smenu_entry_t *);
 
 /** Create taskbar configuration.
@@ -150,7 +153,7 @@ static errno_t tbarcfg_load_entry(tbarcfg_t *tbcfg, const char *secname,
 		if (terminal == NULL)
 			terminal = "n";
 
-		rc = smenu_entry_create(tbcfg, secname, fname, caption, cmd,
+		rc = smenu_entry_create_int(tbcfg, secname, fname, caption, cmd,
 		    str_cmp(terminal, "y") == 0, NULL);
 		if (rc != EOK)
 			goto error;
@@ -190,7 +193,6 @@ static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *secname,
 	errno_t rc;
 	int rv;
 
-	printf("tbarcfg_load_dir(%s)\n", dpath);
 	dir = opendir(dpath);
 	de = readdir(dir);
 	while (de != NULL) {
@@ -202,7 +204,6 @@ static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *secname,
 			goto error;
 		}
 
-		printf("fpath=%s\n", fpath);
 		rc = vfs_stat_path(fpath, &stat);
 		if (rc != EOK)
 			goto error;
@@ -213,13 +214,10 @@ static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *secname,
 				goto error;
 
 		} else if (str_cmp(p, ".ent") == 0) {
-			printf("load entry '%s'\n", fpath);
 			rc = tbarcfg_load_entry(tbcfg, secname, de->d_name,
 			    fpath);
-			if (rc != EOK) {
-				printf("tbarcfg_load_entry returned error\n");
+			if (rc != EOK)
 				goto error;
-			}
 		}
 
 		free(fpath);
@@ -228,7 +226,6 @@ static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *secname,
 		de = readdir(dir);
 	}
 
-	printf("tbarcfg_load_dir done OK\n");
 	return EOK;
 error:
 	if (fpath != NULL)
@@ -248,7 +245,6 @@ errno_t tbarcfg_open(const char *repopath, tbarcfg_t **rtbcfg)
 	tbarcfg_t *tbcfg;
 	errno_t rc;
 
-	printf("tbarcfg_open(%s)\n", repopath);
 	tbcfg = calloc(1, sizeof(tbarcfg_t));
 	if (tbcfg == NULL) {
 		rc = ENOMEM;
@@ -270,7 +266,6 @@ errno_t tbarcfg_open(const char *repopath, tbarcfg_t **rtbcfg)
 	if (rc != EOK)
 		goto error;
 
-	printf("tbarcfg_load_dir OK\n");
 	*rtbcfg = tbcfg;
 	return EOK;
 error:
@@ -419,8 +414,19 @@ static int tbarcfg_smenu_sort(tbarcfg_t *tbcfg)
 {
 	size_t nentries, i;
 	smenu_entry_t *entry;
+	smenu_entry_t *next;
 	smenu_entry_t **earray;
 	errno_t rc;
+
+	/* Remove separator entries. */
+	entry = tbarcfg_smenu_first(tbcfg);
+	while (entry != NULL) {
+		next = tbarcfg_smenu_next(entry);
+		if (entry->separator)
+			smenu_entry_destroy(entry);
+
+		entry = next;
+	}
 
 	/* Count entries. */
 	nentries = 0;
@@ -495,6 +501,28 @@ bool smenu_entry_get_terminal(smenu_entry_t *entry)
 {
 	assert(!entry->separator);
 	return entry->terminal;
+}
+
+/** Get start menu entry section name.
+ *
+ * @param entry Start menu entry
+ * @return Entry file name
+ */
+const char *smenu_entry_get_secname(smenu_entry_t *entry)
+{
+	assert(!entry->separator);
+	return entry->secname;
+}
+
+/** Get start menu entry file name.
+ *
+ * @param entry Start menu entry
+ * @return Entry file name
+ */
+const char *smenu_entry_get_fname(smenu_entry_t *entry)
+{
+	assert(!entry->separator);
+	return entry->fname;
 }
 
 /** Get start menu entry separator flag.
@@ -640,9 +668,7 @@ error:
 	return rc;
 }
 
-/** Create new start menu entry and append it to the start menu (internal).
- *
- * This only creates the entry in memory, but does not update the repository.
+/** Create new start menu entry and append it to the start menu.
  *
  * @param smenu Start menu
  * @param caption Caption
@@ -650,7 +676,7 @@ error:
  * @param terminal Start in terminal
  * @param rentry Place to store pointer to new entry or @c NULL
  */
-errno_t smenu_entry_create(tbarcfg_t *smenu, const char *secname,
+errno_t smenu_entry_create_int(tbarcfg_t *smenu, const char *secname,
     const char *fname, const char *caption, const char *cmd, bool terminal,
     smenu_entry_t **rentry)
 {
@@ -693,6 +719,7 @@ errno_t smenu_entry_create(tbarcfg_t *smenu, const char *secname,
 	list_append(&entry->lentries, &smenu->entries);
 	if (rentry != NULL)
 		*rentry = entry;
+
 	return EOK;
 error:
 	if (entry != NULL) {
@@ -708,6 +735,34 @@ error:
 	}
 
 	return rc;
+}
+
+errno_t smenu_entry_create(tbarcfg_t *smenu, const char *secname,
+    const char *fname, const char *caption, const char *cmd, bool terminal,
+    smenu_entry_t **rentry)
+{
+	smenu_entry_t *entry;
+	int rc;
+
+	rc = smenu_entry_create_int(smenu, secname, fname, caption,
+	    cmd, terminal, &entry);
+	if (rc != EOK)
+		return rc;
+
+	rc = tbarcfg_smenu_sort(smenu);
+	if (rc != EOK) {
+		smenu_entry_destroy(entry);
+		return rc;
+	}
+
+	rc = smenu_entry_save(entry);
+	if (rc != EOK) {
+		smenu_entry_destroy(entry);
+		return rc;
+	}
+
+	*rentry = entry;
+	return EOK;
 }
 
 /** Create new start menu separator entry and append it to the start menu

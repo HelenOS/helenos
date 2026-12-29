@@ -36,6 +36,7 @@
 #ifndef STARTMENU_H
 #define STARTMENU_H
 
+#include <stdbool.h>
 #include <tbarcfg/tbarcfg.h>
 #include "types/startmenu.h"
 #include "types/taskbar-cfg.h"
