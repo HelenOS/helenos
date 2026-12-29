@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Copyright (c) 2023 Jiri Svoboda
+# Copyright (c) 2026 Jiri Svoboda
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -28,7 +28,7 @@
 #
 
 SYCEK_GIT="https://github.com/jxsvoboda/sycek"
-SYCEK_REV="e606f73fd875b5d9ff48261b23f69552a893f5d4"
+SYCEK_REV="4f9438ce6f1cccaec7a9cc5ac489497005ca87f7"
 
 if [ ! -d sycek ]; then
 	git clone "$SYCEK_GIT" sycek
@@ -51,8 +51,12 @@ if [ $rc != 0 ]; then
 		exit 1
 	fi
 
+	echo "Rebuilding ccheck."
 	make clean || exit 1
-	make || exit 1
+	make ccheck || exit 1
 else
-	make >/dev/null || exit 1
+	echo "Building ccheck."
+	make ccheck >/dev/null || exit 1
 fi
+
+echo "Done."
