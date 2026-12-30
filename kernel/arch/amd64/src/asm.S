@@ -326,6 +326,7 @@ SYMBOL(syscall_entry)
 	movl %gs:KSEG_OFFSET_FSBASE+4, %edx
 	wrmsr
 	movq ISTATE_OFFSET_RDX(%rsp), %rdx	/* restore 3rd argument */
+	movq ISTATE_OFFSET_RCX(%rsp), %rcx	/* restore return RIP */
 
 	/*
 	 * Save the return address and the userspace stack on locations that
@@ -334,6 +335,10 @@ SYMBOL(syscall_entry)
 	movq %gs:KSEG_OFFSET_USTACK_RSP, %rax
 	movq %rax, ISTATE_OFFSET_RSP(%rsp)
 	movq %rcx, ISTATE_OFFSET_RIP(%rsp)
+	movw $(GDT_SELECTOR(UTEXT_DES) | PL_USER), ISTATE_OFFSET_CS(%rsp)
+	movw $(GDT_SELECTOR(UDATA_DES) | PL_USER), ISTATE_OFFSET_SS(%rsp)
+	movq ISTATE_OFFSET_R11(%rsp), %r11	/* saved RFLAGS */
+	movq %r11, ISTATE_OFFSET_RFLAGS(%rsp)
 
 	/*
 	 * Imitate a regular stack frame linkage.
@@ -360,6 +365,8 @@ SYMBOL(syscall_entry)
 	 * of the saved return address (two bytes at offset 6).
 	 */
 	testw $0xffff, ISTATE_OFFSET_RIP+6(%rsp)
+	jnz bad_rip
+	testb $0x80, ISTATE_OFFSET_RIP+5(%rsp)	/* bit 47 */
 	jnz bad_rip
 
 	cli
