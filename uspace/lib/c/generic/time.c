@@ -870,7 +870,7 @@ size_t strftime(char *restrict s, size_t maxsize,
 			APPEND("%2d", tm->tm_mday);
 			break;
 		case 'F':
-			RECURSE("%+4Y-%m-%d");
+			RECURSE("%Y-%m-%d");
 			break;
 		case 'g':
 			APPEND("%02d", wbyear(tm) % 100);
@@ -888,7 +888,7 @@ size_t strftime(char *restrict s, size_t maxsize,
 			APPEND("%02d", TO_12H(tm->tm_hour));
 			break;
 		case 'j':
-			APPEND("%03d", tm->tm_yday);
+			APPEND("%03d", tm->tm_yday + 1);
 			break;
 		case 'k':
 			APPEND("%2d", tm->tm_hour);
@@ -897,7 +897,7 @@ size_t strftime(char *restrict s, size_t maxsize,
 			APPEND("%2d", TO_12H(tm->tm_hour));
 			break;
 		case 'm':
-			APPEND("%02d", tm->tm_mon);
+			APPEND("%02d", tm->tm_mon + 1);
 			break;
 		case 'M':
 			APPEND("%02d", tm->tm_min);
@@ -909,7 +909,7 @@ size_t strftime(char *restrict s, size_t maxsize,
 			APPEND("%s", tm->tm_hour < 12 ? "AM" : "PM");
 			break;
 		case 'P':
-			APPEND("%s", tm->tm_hour < 12 ? "am" : "PM");
+			APPEND("%s", tm->tm_hour < 12 ? "am" : "pm");
 			break;
 		case 'r':
 			RECURSE("%I:%M:%S %p");

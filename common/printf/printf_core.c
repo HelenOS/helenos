@@ -1312,6 +1312,7 @@ int printf_core(const char *fmt, printf_spec_t *ps, va_list ap)
 		/* We must be at the start of a specifier. */
 		bool spec = _eat_char(fmt, &nxt, '%');
 		assert(spec);
+		(void) spec;
 
 		/* Parse modifiers */
 		uint32_t flags = _parse_flags(fmt, &nxt);
