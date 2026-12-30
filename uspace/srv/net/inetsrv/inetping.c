@@ -37,10 +37,13 @@
 
 #include <async.h>
 #include <errno.h>
+#include <assert.h>
+#include <fibril.h>
 #include <fibril_synch.h>
 #include <io/log.h>
 #include <ipc/inet.h>
 #include <loc.h>
+#include <mem.h>
 #include <stdlib.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -51,6 +54,18 @@
 #include "inetsrv.h"
 #include "inetping.h"
 
+/** Replies waiting for one client, others are dropped */
+#define INETPING_MAX_REPLIES 32
+
+/** Reply waiting for a client */
+typedef struct {
+	/** Link to list of replies of the client */
+	link_t link;
+	inetping_sdu_t sdu;
+	uint8_t data[];
+} inetping_reply_t;
+
+/** Protects also queues of clients */
 static FIBRIL_MUTEX_INITIALIZE(client_list_lock);
 static LIST_INITIALIZE(client_list);
 
@@ -80,27 +95,19 @@ static errno_t inetping_get_srcaddr(inetping_client_t *client,
 
 static inetping_client_t *inetping_client_find(uint16_t ident)
 {
-	fibril_mutex_lock(&client_list_lock);
+	assert(fibril_mutex_is_locked(&client_list_lock));
 
 	list_foreach(client_list, client_list, inetping_client_t, client) {
-		if (client->ident == ident) {
-			fibril_mutex_unlock(&client_list_lock);
+		if (client->ident == ident)
 			return client;
-		}
 	}
 
-	fibril_mutex_unlock(&client_list_lock);
 	return NULL;
 }
 
-errno_t inetping_recv(uint16_t ident, inetping_sdu_t *sdu)
+/** Give a reply to the client and wait until it takes it. */
+static errno_t inetping_deliver(inetping_client_t *client, inetping_sdu_t *sdu)
 {
-	inetping_client_t *client = inetping_client_find(ident);
-	if (client == NULL) {
-		log_msg(LOG_DEFAULT, LVL_DEBUG, "Unknown ICMP ident. Dropping.");
-		return ENOENT;
-	}
-
 	async_exch_t *exch = async_exchange_begin(client->sess);
 
 	ipc_call_t answer;
@@ -133,6 +140,84 @@ errno_t inetping_recv(uint16_t ident, inetping_sdu_t *sdu)
 	async_wait_for(req, &retval);
 
 	return retval;
+}
+
+/** Deliver replies to one client.
+ *
+ * Only this fibril uses the callback session, so that a client which does not
+ * answer cannot stop the network, and the session is not closed while it is
+ * being used.
+ *
+ * @param arg Client, it is destroyed after it has hung up
+ */
+static errno_t inetping_deliver_fibril(void *arg)
+{
+	inetping_client_t *client = (inetping_client_t *) arg;
+	inetping_reply_t *reply;
+
+	fibril_mutex_lock(&client_list_lock);
+	while (true) {
+		while (list_empty(&client->replies) && !client->closed)
+			fibril_condvar_wait(&client->cv, &client_list_lock);
+		if (list_empty(&client->replies))
+			break;
+
+		reply = list_pop(&client->replies, inetping_reply_t, link);
+		client->nreplies--;
+		if (!client->closed) {
+			fibril_mutex_unlock(&client_list_lock);
+			(void) inetping_deliver(client, &reply->sdu);
+			fibril_mutex_lock(&client_list_lock);
+		}
+		free(reply);
+	}
+	fibril_mutex_unlock(&client_list_lock);
+
+	async_hangup(client->sess);
+	free(client);
+	return EOK;
+}
+
+/** Process a received echo reply.
+ *
+ * It is only added to a queue, the caller must not wait for a client.
+ *
+ * @param ident Session identifier
+ * @param sdu Reply, it is copied
+ * @return EOK on success or an error code
+ */
+errno_t inetping_recv(uint16_t ident, inetping_sdu_t *sdu)
+{
+	inetping_client_t *client;
+	inetping_reply_t *reply;
+	errno_t rc = EOK;
+
+	reply = malloc(sizeof(inetping_reply_t) + sdu->size);
+	if (reply == NULL)
+		return ENOMEM;
+	link_initialize(&reply->link);
+	reply->sdu = *sdu;
+	reply->sdu.data = reply->data;
+	memcpy(reply->data, sdu->data, sdu->size);
+
+	fibril_mutex_lock(&client_list_lock);
+	client = inetping_client_find(ident);
+	if (client == NULL) {
+		log_msg(LOG_DEFAULT, LVL_DEBUG, "Unknown ICMP ident. Dropping.");
+		rc = ENOENT;
+	} else if (client->nreplies >= INETPING_MAX_REPLIES) {
+		log_msg(LOG_DEFAULT, LVL_DEBUG, "Client is too slow. Dropping.");
+		rc = ELIMIT;
+	} else {
+		list_append(&reply->link, &client->replies);
+		client->nreplies++;
+		fibril_condvar_signal(&client->cv);
+	}
+	fibril_mutex_unlock(&client_list_lock);
+
+	if (rc != EOK)
+		free(reply);
+	return rc;
 }
 
 static void inetping_send_srv(inetping_client_t *client, ipc_call_t *icall)
@@ -259,6 +344,15 @@ static errno_t inetping_client_init(inetping_client_t *client)
 
 	client->sess = sess;
 	link_initialize(&client->client_list);
+	list_initialize(&client->replies);
+	fibril_condvar_initialize(&client->cv);
+
+	fid_t fid = fibril_create(inetping_deliver_fibril, client);
+	if (fid == 0) {
+		async_hangup(sess);
+		return ENOMEM;
+	}
+	fibril_add_ready(fid);
 
 	fibril_mutex_lock(&client_list_lock);
 	client->ident = ++inetping_ident;
@@ -268,13 +362,13 @@ static errno_t inetping_client_init(inetping_client_t *client)
 	return EOK;
 }
 
+/** Remove a client. The fibril which delivers replies destroys it. */
 static void inetping_client_fini(inetping_client_t *client)
 {
-	async_hangup(client->sess);
-	client->sess = NULL;
-
 	fibril_mutex_lock(&client_list_lock);
 	list_remove(&client->client_list);
+	client->closed = true;
+	fibril_condvar_signal(&client->cv);
 	fibril_mutex_unlock(&client_list_lock);
 }
 
@@ -285,10 +379,14 @@ void inetping_conn(ipc_call_t *icall, void *arg)
 	/* Accept the connection */
 	async_accept_0(icall);
 
-	inetping_client_t client;
-	errno_t rc = inetping_client_init(&client);
-	if (rc != EOK)
+	inetping_client_t *client = calloc(1, sizeof(inetping_client_t));
+	if (client == NULL)
 		goto error;
+	errno_t rc = inetping_client_init(client);
+	if (rc != EOK) {
+		free(client);
+		goto error;
+	}
 
 	while (true) {
 		ipc_call_t call;
@@ -303,17 +401,17 @@ void inetping_conn(ipc_call_t *icall, void *arg)
 
 		switch (method) {
 		case INETPING_SEND:
-			inetping_send_srv(&client, &call);
+			inetping_send_srv(client, &call);
 			break;
 		case INETPING_GET_SRCADDR:
-			inetping_get_srcaddr_srv(&client, &call);
+			inetping_get_srcaddr_srv(client, &call);
 			break;
 		default:
 			async_answer_0(&call, EINVAL);
 		}
 	}
 
-	inetping_client_fini(&client);
+	inetping_client_fini(client);
 	return;
 error:
 	/* Reply to all incoming messages until caller hangs up. */

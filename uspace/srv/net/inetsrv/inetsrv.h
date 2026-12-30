@@ -38,6 +38,7 @@
 #define INETSRV_H_
 
 #include <adt/list.h>
+#include <fibril_synch.h>
 #include <stdbool.h>
 #include <inet/addr.h>
 #include <inet/eth_addr.h>
@@ -64,6 +65,14 @@ typedef struct {
 	uint16_t ident;
 	/** Link to client list */
 	link_t client_list;
+	/** Received replies which were not delivered yet */
+	list_t replies;
+	/** Number of them */
+	size_t nreplies;
+	/** Signalled when a reply is added or the client has hung up */
+	fibril_condvar_t cv;
+	/** The client has hung up */
+	bool closed;
 } inetping_client_t;
 
 /** Inetping6 Client */
