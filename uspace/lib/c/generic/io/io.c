@@ -131,47 +131,52 @@ FILE *stderr = NULL;
 
 static LIST_INITIALIZE(files);
 
+/** Get a file from the inbox under one of the first descriptors.
+ *
+ * @param name Name in the inbox
+ * @param fd Descriptor
+ * @return @c true on success
+ */
+static bool inbox_clone(const char *name, int fd)
+{
+	int infd = inbox_get(name);
+	int newfd = -1;
+
+	if (infd < 0)
+		return false;
+	while (newfd < fd) {
+		if (vfs_clone(infd, -1, false, &newfd) != EOK)
+			return false;
+	}
+	assert(newfd == fd);
+	return true;
+}
+
 void __stdio_init(void)
 {
 	/*
 	 * The first three standard file descriptors are assigned for compatibility.
 	 * This will probably be removed later.
 	 */
-	int infd = inbox_get("stdin");
-	if (infd >= 0) {
-		int stdinfd = -1;
-		(void) vfs_clone(infd, -1, false, &stdinfd);
-		assert(stdinfd == 0);
-		vfs_open(stdinfd, MODE_READ);
-		stdin = fdopen(stdinfd, "r");
+	if (inbox_clone("stdin", 0)) {
+		vfs_open(0, MODE_READ);
+		stdin = fdopen(0, "r");
 	} else {
 		stdin = &stdin_null;
 		list_append(&stdin->link, &files);
 	}
 
-	int outfd = inbox_get("stdout");
-	if (outfd >= 0) {
-		int stdoutfd = -1;
-		(void) vfs_clone(outfd, -1, false, &stdoutfd);
-		assert(stdoutfd <= 1);
-		while (stdoutfd < 1)
-			(void) vfs_clone(outfd, -1, false, &stdoutfd);
-		vfs_open(stdoutfd, MODE_APPEND);
-		stdout = fdopen(stdoutfd, "a");
+	if (inbox_clone("stdout", 1)) {
+		vfs_open(1, MODE_APPEND);
+		stdout = fdopen(1, "a");
 	} else {
 		stdout = &stdout_kio;
 		list_append(&stdout->link, &files);
 	}
 
-	int errfd = inbox_get("stderr");
-	if (errfd >= 0) {
-		int stderrfd = -1;
-		(void) vfs_clone(errfd, -1, false, &stderrfd);
-		assert(stderrfd <= 2);
-		while (stderrfd < 2)
-			(void) vfs_clone(errfd, -1, false, &stderrfd);
-		vfs_open(stderrfd, MODE_APPEND);
-		stderr = fdopen(stderrfd, "a");
+	if (inbox_clone("stderr", 2)) {
+		vfs_open(2, MODE_APPEND);
+		stderr = fdopen(2, "a");
 	} else {
 		stderr = &stderr_kio;
 		list_append(&stderr->link, &files);
