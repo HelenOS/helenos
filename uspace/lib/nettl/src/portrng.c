@@ -40,10 +40,41 @@
 #include <errno.h>
 #include <inet/endpoint.h>
 #include <nettl/portrng.h>
+#include <rndgen.h>
 #include <stdint.h>
 #include <stdlib.h>
 
 #include <io/log.h>
+
+/** Choose dynamic port to try first.
+ *
+ * Ports are used one after another, starting from a random one. If a port
+ * was used again immediately, the other side might still remember
+ * the previous connection and refuse the new one.
+ *
+ * @return Port number
+ */
+static uint32_t portrng_next(void)
+{
+	static uint32_t next = 0;
+	const uint32_t count = inet_port_dyn_hi - inet_port_dyn_lo + 1;
+	rndgen_t *rndgen;
+	uint32_t value;
+
+	if (next == 0) {
+		next = inet_port_dyn_lo;
+		if (rndgen_create(&rndgen) == EOK) {
+			if (rndgen_uint32(rndgen, &value) == EOK)
+				next += value % count;
+			rndgen_destroy(rndgen);
+		}
+	}
+
+	value = next++;
+	if (next > inet_port_dyn_hi)
+		next = inet_port_dyn_lo;
+	return value;
+}
 
 /** Create port range.
  *
@@ -103,11 +134,12 @@ errno_t portrng_alloc(portrng_t *pr, uint16_t pnum, void *arg,
 
 	if (pnum == inet_port_any) {
 
-		for (i = inet_port_dyn_lo; i <= inet_port_dyn_hi; i++) {
+		for (uint32_t n = inet_port_dyn_lo; n <= inet_port_dyn_hi; n++) {
+			i = portrng_next();
 			log_msg(LOG_DEFAULT, LVL_DEBUG2, "trying %" PRIu32, i);
 			found = false;
 			list_foreach(pr->used, lprng, portrng_port_t, port) {
-				if (port->pn == pnum) {
+				if (port->pn == i) {
 					found = true;
 					break;
 				}
