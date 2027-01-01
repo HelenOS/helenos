@@ -545,8 +545,10 @@ errno_t tcp_conn_recv(tcp_conn_t *conn, void *buf, size_t bsize, size_t *nrecv)
 
 	fibril_mutex_lock(&conn->lock);
 	if (!conn->data_avail) {
+		errno_t failed = conn->conn_reset ? EIO : EAGAIN;
+
 		fibril_mutex_unlock(&conn->lock);
-		return EAGAIN;
+		return failed;
 	}
 
 	exch = async_exchange_begin(conn->tcp->sess);
@@ -594,8 +596,12 @@ errno_t tcp_conn_recv_wait(tcp_conn_t *conn, void *buf, size_t bsize,
 
 again:
 	fibril_mutex_lock(&conn->lock);
-	while (!conn->data_avail) {
+	while (!conn->data_avail && !conn->conn_reset)
 		fibril_condvar_wait(&conn->cv, &conn->lock);
+	if (!conn->data_avail) {
+		/* Nothing can arrive any more */
+		fibril_mutex_unlock(&conn->lock);
+		return EIO;
 	}
 
 	exch = async_exchange_begin(conn->tcp->sess);
