@@ -59,8 +59,11 @@ static void usage(void)
 static void reopen(FILE **stream, int fd, const char *path, int mode,
     const char *fmode)
 {
-	if (fclose(*stream))
-		return;
+	/*
+	 * The file is closed even if it was not possible to write everything,
+	 * for example because the other end of a pipe is not there any more.
+	 */
+	(void) fclose(*stream);
 
 	*stream = NULL;
 
