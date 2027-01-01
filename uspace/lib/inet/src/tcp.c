@@ -617,8 +617,10 @@ again:
 	errno_t retval;
 	async_wait_for(req, &retval);
 	if (retval != EOK) {
-		if (rc == EAGAIN) {
+		if (retval == EAGAIN) {
 			conn->data_avail = false;
+			fibril_mutex_unlock(&conn->lock);
+			goto again;
 		}
 		fibril_mutex_unlock(&conn->lock);
 		return retval;
@@ -733,7 +735,15 @@ static void tcp_ev_data(tcp_t *tcp, ipc_call_t *icall)
 		return;
 	}
 
+	/*
+	 * A receive which has found no data clears data_avail when it gets
+	 * the answer. This event may be processed before that, so wait for
+	 * the receive to end. Otherwise the event would be lost and nobody
+	 * would read the data.
+	 */
+	fibril_mutex_lock(&conn->lock);
 	conn->data_avail = true;
+	fibril_mutex_unlock(&conn->lock);
 	fibril_condvar_broadcast(&conn->cv);
 
 	if (conn->cb != NULL && conn->cb->data_avail != NULL)
