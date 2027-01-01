@@ -355,7 +355,11 @@ static void retransmit_timeout_func(void *arg)
 	}
 
 	log_msg(LOG_DEFAULT, LVL_DEBUG, "### %s: retransmitting segment", conn->name);
+	/* The same rule as in tcp_prepare_transmit_segment() */
+	if (tcp_conn_got_syn(conn) && (rt_seg->ctrl & CTL_RST) == 0)
+		rt_seg->ctrl |= CTL_ACK;
 	tcp_conn_transmit_segment(tqe->conn, rt_seg);
+	tcp_segment_delete(rt_seg);
 
 	/* Reset retransmission timer */
 	fibril_timer_set_locked(conn->retransmit.timer, RETRANSMIT_TIMEOUT,
