@@ -1457,6 +1457,8 @@ static errno_t exfat_sync(service_id_t service_id, fs_index_t index)
 	rc = exfat_node_sync(nodep);
 
 	exfat_node_put(fn);
+	if (rc == EOK)
+		rc = block_cache_sync(service_id);
 	return rc;
 }
 

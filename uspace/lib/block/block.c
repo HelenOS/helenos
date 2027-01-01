@@ -347,6 +347,67 @@ errno_t block_cache_fini(service_id_t service_id)
 	return EOK;
 }
 
+/** Write changed blocks to the device.
+ *
+ * Blocks which are being used at the moment are left out, their users
+ * have not finished with them yet.
+ *
+ * @param service_id	Service ID of the block device.
+ *
+ * @return		EOK on success or an error code.
+ */
+errno_t block_cache_sync(service_id_t service_id)
+{
+	devcon_t *devcon = devcon_search(service_id);
+	cache_t *cache;
+	block_t *dirty;
+	errno_t rc;
+	errno_t rc2;
+
+	if (!devcon)
+		return ENOENT;
+	if (!devcon->cache)
+		return EOK;
+	cache = devcon->cache;
+
+	while (true) {
+		dirty = NULL;
+
+		fibril_mutex_lock(&cache->lock);
+		list_foreach(cache->free_list, free_link, block_t, b) {
+			if (b->dirty) {
+				dirty = b;
+				break;
+			}
+		}
+		if (dirty == NULL) {
+			fibril_mutex_unlock(&cache->lock);
+			return EOK;
+		}
+
+		/* Hold a reference, so that we can release the cache lock */
+		fibril_mutex_lock(&dirty->lock);
+		list_remove(&dirty->free_link);
+		dirty->refcnt++;
+		fibril_mutex_unlock(&dirty->lock);
+		fibril_mutex_unlock(&cache->lock);
+
+		fibril_mutex_lock(&dirty->lock);
+		rc = EOK;
+		if (dirty->dirty) {
+			rc = write_blocks(devcon, dirty->pba,
+			    cache->blocks_cluster, dirty->data, dirty->size);
+			if (rc == EOK)
+				dirty->dirty = false;
+		}
+		fibril_mutex_unlock(&dirty->lock);
+
+		rc2 = block_put(dirty);
+		if (rc != EOK || rc2 != EOK)
+			return rc != EOK ? rc : rc2;
+	}
+}
+
 #define CACHE_LO_WATERMARK	10
 #define CACHE_HI_WATERMARK	20
 static bool cache_can_grow(cache_t *cache)

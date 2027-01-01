@@ -1556,6 +1556,8 @@ static errno_t fat_sync(service_id_t service_id, fs_index_t index)
 	rc = fat_node_sync(nodep);
 
 	fat_node_put(fn);
+	if (rc == EOK)
+		rc = block_cache_sync(service_id);
 	return rc;
 }
 
