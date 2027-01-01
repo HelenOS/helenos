@@ -205,15 +205,6 @@ int usb_hid_translate_data(usb_hid_report_field_t *item, const uint8_t *data)
 		item->physical_maximum = item->logical_maximum;
 	}
 
-	int resolution;
-	if (item->physical_maximum == item->physical_minimum) {
-		resolution = 1;
-	} else {
-		resolution = (item->logical_maximum - item->logical_minimum) /
-		    ((item->physical_maximum - item->physical_minimum) *
-		    (usb_pow(10, (item->unit_exponent))));
-	}
-
 	int32_t value = 0;
 
 	/* First, skip all bytes we don't care */
@@ -248,8 +239,27 @@ int usb_hid_translate_data(usb_hid_report_field_t *item, const uint8_t *data)
 		value = USB_HID_UINT32_TO_INT32(value, item->size);
 	}
 
-	return (int) (((value - item->logical_minimum) / resolution) +
-	    item->physical_minimum);
+	/*
+	 * Convert it to physical units. Their range can be larger than the
+	 * logical one: hats of joysticks have 8 directions and 315 degrees.
+	 */
+	int64_t logical = (int64_t) item->logical_maximum -
+	    item->logical_minimum;
+	int64_t physical = (int64_t) item->physical_maximum -
+	    item->physical_minimum;
+
+	/* Numbers from 8 to 15 are negative exponents */
+	if (item->unit_exponent > 0 && item->unit_exponent < 8)
+		physical *= usb_pow(10, item->unit_exponent);
+	else if (item->unit_exponent >= 8 && item->unit_exponent < 16)
+		logical *= usb_pow(10, 16 - item->unit_exponent);
+
+	if (logical <= 0 || physical <= 0) {
+		return value - item->logical_minimum + item->physical_minimum;
+	}
+
+	return ((int64_t) value - item->logical_minimum) * physical / logical +
+	    item->physical_minimum;
 }
 
 /* OUTPUT API */
