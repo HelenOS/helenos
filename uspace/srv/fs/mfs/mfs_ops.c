@@ -1177,7 +1177,10 @@ mfs_sync(service_id_t service_id, fs_index_t index)
 	struct mfs_node *mnode = fn->data;
 	mnode->ino_i->dirty = true;
 
-	return mfs_node_put(fn);
+	rc = mfs_node_put(fn);
+	if (rc == EOK)
+		rc = block_cache_sync(service_id);
+	return rc;
 }
 
 /** Check if a given number is a power of two.

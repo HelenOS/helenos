@@ -1516,7 +1516,10 @@ static errno_t ext4_sync(service_id_t service_id, fs_index_t index)
 	ext4_node_t *enode = EXT4_NODE(fn);
 	enode->inode_ref->dirty = true;
 
-	return ext4_node_put(fn);
+	rc = ext4_node_put(fn);
+	if (rc == EOK)
+		rc = block_cache_sync(service_id);
+	return rc;
 }
 
 /** VFS operations
