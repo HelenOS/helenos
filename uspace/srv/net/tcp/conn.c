@@ -40,8 +40,10 @@
 #include <io/log.h>
 #include <macros.h>
 #include <nettl/amap.h>
+#include <rndgen.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <time.h>
 #include "conn.h"
 #include "inet.h"
 #include "iqueue.h"
@@ -370,6 +372,30 @@ static void tcp_conn_state_set(tcp_conn_t *conn, tcp_cstate_t nstate)
 	}
 }
 
+/** Select initial send sequence number.
+ *
+ * It must not be the same for each connection, so that old segments are not
+ * mistaken for new ones. Together with the clock (RFC 9293, 3.4.1) a random
+ * number is used. It is not from a strong generator, protocols above TCP
+ * must not rely on it.
+ *
+ * @return Sequence number
+ */
+static uint32_t tcp_conn_select_iss(void)
+{
+	static rndgen_t *rndgen = NULL;
+	struct timespec ts;
+	uint32_t random = 0;
+
+	if (rndgen == NULL && rndgen_create(&rndgen) != EOK)
+		rndgen = NULL;
+	if (rndgen != NULL)
+		(void) rndgen_uint32(rndgen, &random);
+
+	getuptime(&ts);
+	return (uint32_t) ts.tv_sec * 250000 + ts.tv_nsec / 4000 + random;
+}
+
 /** Synchronize connection.
  *
  * This is the first step of an active connection attempt,
@@ -379,8 +405,7 @@ void tcp_conn_sync(tcp_conn_t *conn)
 {
 	assert(fibril_mutex_is_locked(&conn->lock));
 
-	/* XXX select ISS */
-	conn->iss = 1;
+	conn->iss = tcp_conn_select_iss();
 	conn->snd_nxt = conn->iss;
 	conn->snd_una = conn->iss;
 	conn->ap = ap_active;
@@ -546,8 +571,7 @@ static void tcp_conn_sa_listen(tcp_conn_t *conn, tcp_segment_t *seg)
 	if (seg->len > 1)
 		log_msg(LOG_DEFAULT, LVL_WARN, "SYN combined with data, ignoring data.");
 
-	/* XXX select ISS */
-	conn->iss = 1;
+	conn->iss = tcp_conn_select_iss();
 	conn->snd_nxt = conn->iss;
 	conn->snd_una = conn->iss;
 
