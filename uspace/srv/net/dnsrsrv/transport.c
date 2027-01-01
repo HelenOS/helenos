@@ -144,13 +144,6 @@ static trans_req_t *treq_create(dns_message_t *req)
 	return treq;
 }
 
-static void treq_destroy(trans_req_t *treq)
-{
-	if (link_in_use(&treq->lreq))
-		list_remove(&treq->lreq);
-	free(treq);
-}
-
 static trans_req_t *treq_match_resp(dns_message_t *resp)
 {
 	assert(fibril_mutex_is_locked(&treq_lock));
@@ -181,7 +174,7 @@ errno_t dns_request(dns_message_t *req, dns_message_t **rresp)
 	trans_req_t *treq = NULL;
 	inet_ep_t ep;
 
-	void *req_data;
+	void *req_data = NULL;
 	size_t req_size;
 	log_msg(LOG_DEFAULT, LVL_DEBUG, "dns_request: Encode dns message");
 	errno_t rc = dns_message_encode(req, &req_data, &req_size);
@@ -192,58 +185,52 @@ errno_t dns_request(dns_message_t *req, dns_message_t **rresp)
 	ep.addr = dns_server_addr;
 	ep.port = DNS_SERVER_PORT;
 
-	size_t ntry = 0;
+	/* The response can come before udp_assoc_send_msg() returns */
+	treq = treq_create(req);
+	if (treq == NULL) {
+		rc = ENOMEM;
+		goto error;
+	}
 
-	while (ntry < REQ_RETRY_MAX) {
+	for (size_t ntry = 0; ntry < REQ_RETRY_MAX; ntry++) {
 		log_msg(LOG_DEFAULT, LVL_DEBUG, "dns_request: Send DNS message");
 		rc = udp_assoc_send_msg(transport_assoc, &ep, req_data,
 		    req_size);
 		if (rc != EOK) {
 			log_msg(LOG_DEFAULT, LVL_DEBUG, "Error sending message: %s", str_error(rc));
-			goto error;
-		}
-
-		treq = treq_create(req);
-		if (treq == NULL) {
-			rc = ENOMEM;
-			goto error;
+			break;
 		}
 
 		fibril_mutex_lock(&treq->done_lock);
-		while (treq->done != true) {
-			rc = fibril_condvar_wait_timeout(&treq->done_cv, &treq->done_lock,
-			    REQ_TIMEOUT);
-			if (rc == ETIMEOUT) {
-				++ntry;
-				break;
-			}
+		while (!treq->done && rc != ETIMEOUT) {
+			rc = fibril_condvar_wait_timeout(&treq->done_cv,
+			    &treq->done_lock, REQ_TIMEOUT);
 		}
-
 		fibril_mutex_unlock(&treq->done_lock);
 
 		if (rc != ETIMEOUT)
 			break;
 	}
 
-	if (ntry >= REQ_RETRY_MAX) {
-		rc = EIO;
-		goto error;
-	}
+	/*
+	 * The request must not stay in the list, @a req is going to be freed.
+	 * Another request at the same address would lose its response then.
+	 */
+	fibril_mutex_lock(&treq_lock);
+	if (link_in_use(&treq->lreq))
+		list_remove(&treq->lreq);
+	fibril_mutex_unlock(&treq_lock);
 
-	if (treq->status != EOK) {
+	/* It may have come at the last moment */
+	if (treq->done) {
 		rc = treq->status;
-		goto error;
+		*rresp = treq->resp;
+	} else if (rc == EOK || rc == ETIMEOUT) {
+		rc = EIO;
 	}
 
-	*rresp = treq->resp;
-	treq_destroy(treq);
-	free(req_data);
-	return EOK;
-
+	free(treq);
 error:
-	if (treq != NULL)
-		treq_destroy(treq);
-
 	free(req_data);
 	return rc;
 }
@@ -281,13 +268,14 @@ static void transport_recv_msg(udp_assoc_t *assoc, udp_rmsg_t *rmsg)
 	treq = treq_match_resp(resp);
 	if (treq == NULL) {
 		fibril_mutex_unlock(&treq_lock);
+		dns_message_destroy(resp);
 		return;
 	}
 
+	/* The request can be freed as soon as the list is unlocked */
 	list_remove(&treq->lreq);
-	fibril_mutex_unlock(&treq_lock);
-
 	treq_complete(treq, resp);
+	fibril_mutex_unlock(&treq_lock);
 }
 
 static void transport_recv_err(udp_assoc_t *assoc, udp_rerr_t *rerr)
