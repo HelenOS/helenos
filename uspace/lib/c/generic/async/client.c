@@ -1069,6 +1069,10 @@ void async_hangup(async_sess_t *sess)
 
 	assert(sess);
 
+	exch_mgmt_t mgmt = sess->mgmt;
+	if (sess->iface != 0)
+		mgmt = sess->iface & IFACE_EXCHANGE_MASK;
+
 	fibril_mutex_lock(&async_sess_mutex);
 	assert(sess->exchanges == 0);
 
@@ -1081,8 +1085,7 @@ void async_hangup(async_sess_t *sess)
 
 		list_remove(&exch->sess_link);
 		list_remove(&exch->global_link);
-		if (sess->mgmt != EXCHANGE_ATOMIC &&
-		    sess->mgmt != EXCHANGE_SERIALIZE)
+		if (mgmt != EXCHANGE_ATOMIC && mgmt != EXCHANGE_SERIALIZE)
 			async_hangup_internal(exch->phone);
 		free(exch);
 	}
