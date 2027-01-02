@@ -37,6 +37,7 @@
 #include <errno.h>
 #include <str_error.h>
 #include <ddf/log.h>
+#include <fibril.h>
 #include <io/keycode.h>
 #include <io/chardev.h>
 #include <ipc/mouseev.h>
@@ -49,6 +50,9 @@
 #define PS2_MOUSE_ENABLE_DATA_REPORT   0xf4
 #define PS2_MOUSE_DISABLE_DATA_REPORT   0xf5
 #define PS2_MOUSE_ACK   0xfa
+
+/** Time for the mouse to answer and to stop sending, in microseconds */
+#define DRAIN_DELAY 50000
 
 #define PS2_BUFSIZE 3
 #define INTELLIMOUSE_BUFSIZE 4
@@ -164,23 +168,37 @@ errno_t ps2_mouse_init(ps2_mouse_t *mouse, ddf_dev_t *dev)
 		goto error;
 	}
 
-	/* Disable mouse data reporting. */
-	uint8_t report = PS2_MOUSE_ENABLE_DATA_REPORT;
+	/*
+	 * Disable mouse data reporting. If the mouse is moving, its packets
+	 * must not mix with answers to the commands below.
+	 */
+	uint8_t report = PS2_MOUSE_DISABLE_DATA_REPORT;
 	size_t nwr;
 	rc = chardev_write(mouse->chardev, &report, 1, &nwr);
 	if (rc != EOK) {
-		ddf_msg(LVL_ERROR, "Failed to enable data reporting.");
+		ddf_msg(LVL_ERROR, "Failed to disable data reporting.");
 		rc = EIO;
 		goto error;
 	}
 
-	/* Drain input buffer */
+	/* Skip what was sent before the mouse has got the command */
 	size_t nread;
 	uint8_t b;
 	do {
+		rc = chardev_read(mouse->chardev, &b, 1, &nread, chardev_f_none);
+		if (rc != EOK) {
+			ddf_msg(LVL_ERROR, "Failed to drain input buffer.");
+			rc = EIO;
+			goto error;
+		}
+	} while (nread == 0 || b != PS2_MOUSE_ACK);
+
+	/* The value of ACK can be also in a packet with movement */
+	fibril_usleep(DRAIN_DELAY);
+	do {
 		rc = chardev_read(mouse->chardev, &b, 1, &nread, chardev_f_nonblock);
 		if (rc != EOK) {
-			ddf_msg(LVL_ERROR, "Failed to drain input buffer.\n");
+			ddf_msg(LVL_ERROR, "Failed to drain input buffer.");
 			rc = EIO;
 			goto error;
 		}
