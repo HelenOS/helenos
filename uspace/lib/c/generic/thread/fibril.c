@@ -138,6 +138,8 @@ static inline errno_t _ready_down(const struct timespec *expires)
 
 static atomic_int threads_in_ipc_wait;
 
+static void _fibril_cleanup_dead(void);
+
 /** Function that spans the whole life-cycle of a fibril.
  *
  * Each fibril begins execution in this function. Then the function implementing
@@ -149,6 +151,8 @@ static void _fibril_main(void)
 {
 	/* fibril_futex is locked when a fibril is started. */
 	futex_unlock(&fibril_futex);
+	/* This one may run because another one has ended */
+	_fibril_cleanup_dead();
 
 	fibril_t *fibril = fibril_self();
 
