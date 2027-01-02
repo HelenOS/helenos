@@ -2065,9 +2065,13 @@ bool used_space_insert(used_space_t *used_space, uintptr_t page, size_t count)
 	adj_b = (b != NULL) && page + P2SZ(count) == b->page;
 
 	if (adj_a && adj_b) {
-		/* Fuse into a single interval */
+		/*
+		 * Fuse into a single interval. The pages of B are kept
+		 * in A, so only unlink B without adjusting the page count.
+		 */
 		a->count += count + b->count;
-		used_space_remove_ival(b);
+		odict_remove(&b->lused_space);
+		slab_free(used_space_ival_cache, b);
 	} else if (adj_a) {
 		/* Append to A */
 		a->count += count;
