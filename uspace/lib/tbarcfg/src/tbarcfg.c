@@ -194,6 +194,9 @@ static errno_t tbarcfg_load_dir(tbarcfg_t *tbcfg, const char *secname,
 	int rv;
 
 	dir = opendir(dpath);
+	if (dir == NULL)
+		return ENOENT;
+
 	de = readdir(dir);
 	while (de != NULL) {
 		p = str_rchr(de->d_name, '.');
